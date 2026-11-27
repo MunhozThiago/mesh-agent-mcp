@@ -87,3 +87,19 @@ cargo clippy -p meshctl-mcp --all-targets -- -D warnings
 
 The adapter targets meshctl API v1 and is tested against the current API
 contract. It does not require a meshctl checkout or a direct radio connection.
+
+### Live meshctld smoke test
+
+For a live compatibility check, start `meshctld` on its local default
+listener, then point the built bridge at it:
+
+```text
+meshctld --data ./data --listen 127.0.0.1:7434
+meshctl-mcp --url http://127.0.0.1:7434
+```
+
+From an MCP client, call `check_compatibility`, `list_radios`, and
+`watch_events`. A daemon with no configured radios should return an empty
+radio list; this still verifies the real HTTP API, MCP stdio protocol, and
+WebSocket event path. Write tools should return a policy error unless the
+bridge was explicitly started with `--allow-write`.
