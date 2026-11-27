@@ -1,0 +1,89 @@
+# meshctl-mcp
+
+`meshctl-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/)
+bridge for a running `meshctld`. It connects to meshctl's versioned HTTP API and
+exposes observation tools over MCP stdio. Write tools are default-deny and
+explicitly allowlisted; it never opens a radio connection itself.
+
+## Run
+
+Start `meshctld`, then register this command with an MCP client:
+
+```text
+meshctl-mcp --url http://127.0.0.1:7434
+```
+
+Example local MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "meshctl": {
+      "command": "meshctl-mcp",
+      "env": { "MESHCTL_URL": "http://127.0.0.1:7434" }
+    }
+  }
+}
+```
+
+If meshctl is protected, provide the token through the environment rather than
+putting it in a client configuration file:
+
+```powershell
+$env:MESHCTL_TOKEN = "..."
+meshctl-mcp --url http://127.0.0.1:7434
+```
+
+The URL and token can also be set with `MESHCTL_URL` and `MESHCTL_TOKEN`.
+
+The bridge uses a 15-second request timeout by default. Change it with
+`--timeout-ms` or `MESHCTL_TIMEOUT_MS`; event watches are always capped at one
+minute. Never put `MESHCTL_TOKEN` in a checked-in MCP configuration file.
+
+## Tools
+
+The initial surface is intentionally read-only:
+
+- `list_radios`
+- `get_radio`
+- `get_radio_status`
+- `list_nodes`
+- `list_packets`
+- `list_routes`
+- `check_compatibility`
+- `watch_events`
+
+The bridge returns the daemon's JSON as both MCP structured content and a
+human-readable text content block. HTTP errors are returned as tool errors and
+include the daemon's status and error body.
+
+`check_compatibility` validates the required paths in meshctl's published
+`/api/openapi.json`. `watch_events` authenticates to `/api/v1/events`, collects
+events for a bounded interval, and returns them; it never sends a radio or
+administration request.
+
+## Write operations
+
+Write tools are hidden and disabled by default. To expose the initial
+allowlisted operations, explicitly set `MESHCTL_MCP_ALLOW_WRITE=true` or pass
+`--allow-write`:
+
+- `send_text` — requires exactly one channel or node and limits text to 200
+  UTF-8 bytes.
+- `request_node` — allows only documented request kinds and validates the node
+  number.
+
+Writes are rate-limited, logged to stderr as audit records, and still subject
+to meshctl authentication and validation. Configuration changes, node
+administration, reboot, factory reset, and firmware operations are not exposed.
+
+## Development
+
+```text
+cargo fmt --all -- --check
+cargo test -p meshctl-mcp
+cargo clippy -p meshctl-mcp --all-targets -- -D warnings
+```
+
+The adapter targets meshctl API v1 and is tested against the current API
+contract. It does not require a meshctl checkout or a direct radio connection.
