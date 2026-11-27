@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What meshctl-mcp is, why it is useful, and how AI agents interact with Meshtastic networks through it.">
+  <meta name="theme-color" content="#0c1110">
+  <title>Why meshctl-mcp? — A practical guide</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="meshctl-mcp home"><span class="brand-mark">↗</span> meshctl-mcp</a>
+    <nav aria-label="Main navigation">
+      <a href="guide.html" aria-current="page">Why MCP</a>
+      <a href="index.html#tools">Tools</a>
+      <a href="index.html#safety">Safety</a>
+      <a href="index.html#install">Install</a>
+      <a class="nav-button" href="https://github.com/MunhozThiago/meshctl-mcp">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="guide-hero shell">
+      <p class="eyebrow"><span class="pulse"></span> understand the bridge</p>
+      <h1>Give agents a useful view of your <em>mesh.</em></h1>
+      <p class="lede">meshctl-mcp connects an MCP-capable agent to meshctl's existing control plane. It translates natural-language requests into a small, inspectable set of tools while keeping radio access and operational policy in meshctl.</p>
+      <div class="hero-actions"><a class="button primary" href="#agent-flow">See an agent interaction <span>↓</span></a><a class="button secondary" href="index.html">Back to overview <span>↗</span></a></div>
+    </section>
+
+    <section class="section shell guide-section">
+      <div class="section-heading"><p class="eyebrow">The short version</p><h2>Why would anyone need this?</h2><p>Mesh networks produce valuable context, but that context is usually split across commands, dashboards, logs, and radio-specific details. An MCP server gives an agent a standard way to ask for that context and use it responsibly.</p></div>
+      <div class="guide-cards">
+        <article class="guide-card"><span class="feature-number">01</span><h3>Ask in plain language</h3><p>“Which nodes have been quiet recently?” can become a structured sequence of read operations instead of a user stitching together several commands.</p></article>
+        <article class="guide-card"><span class="feature-number">02</span><h3>Keep one source of truth</h3><p>The bridge reads the same meshctld API and event stream as other clients. It does not create a competing radio connection or invent a second state model.</p></article>
+        <article class="guide-card"><span class="feature-number">03</span><h3>Make automation legible</h3><p>Agents see named tools, documented inputs, and explicit effects. Operators can understand what was requested before anything consequential is allowed.</p></article>
+      </div>
+    </section>
+
+    <section class="section architecture-section" id="agent-flow">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow">Agent interaction</p><h2>From question to mesh context.</h2><p>The agent does not receive a shell prompt or unrestricted network access. It receives the MCP tool catalog and chooses a bounded operation.</p></div>
+        <div class="agent-flow">
+          <div class="agent-step"><span>01</span><strong>User asks</strong><p>“Show me the radios and their connection health.”</p></div><div class="agent-arrow">→</div>
+          <div class="agent-step"><span>02</span><strong>Agent selects tools</strong><p><code>list_radios</code><br><code>get_radio_status</code></p></div><div class="agent-arrow">→</div>
+          <div class="agent-step"><span>03</span><strong>Bridge calls meshctl</strong><p>HTTP request to the configured meshctld endpoint.</p></div><div class="agent-arrow">→</div>
+          <div class="agent-step result-step"><span>04</span><strong>Agent explains result</strong><p>“Radio A is connected; Radio B needs attention.”</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell guide-section"><div class="two-column-guide"><div><p class="eyebrow">Good fits</p><h2>Useful when context matters.</h2></div><div class="check-list">
+      <div><span>✓</span><p><strong>Incident triage</strong><br>Summarize radio health, recent packets, and node changes before an operator investigates.</p></div>
+      <div><span>✓</span><p><strong>Routine monitoring</strong><br>Watch events and surface meaningful changes without manually tailing a stream.</p></div>
+      <div><span>✓</span><p><strong>Field operations</strong><br>Answer questions about reachability, routes, and known nodes while keeping the operator in control.</p></div>
+      <div><span>✓</span><p><strong>Tool-building</strong><br>Use a standard MCP surface from compatible desktop clients, agent frameworks, and automation runners.</p></div>
+    </div></div></section>
+
+    <section class="section install-section"><div class="shell guide-section"><div class="section-heading"><p class="eyebrow">A concrete conversation</p><h2>Read first. Decide second.</h2><p>A safe agent workflow gathers evidence before proposing an action.</p></div><div class="conversation">
+      <div class="conversation-line user-line"><b>USER</b><p>“Is node !abcd reachable, and when did we last hear from it?”</p></div>
+      <div class="conversation-line agent-line"><b>AGENT</b><p>I’ll inspect the current node record and recent packet history.</p></div>
+      <div class="conversation-line tool-line"><b>TOOLS</b><p><code>list_nodes</code> → node found · <code>list_packets</code> → last packet 4 minutes ago</p></div>
+      <div class="conversation-line agent-line"><b>AGENT</b><p>Yes. It is known to meshctld and was last heard from 4 minutes ago. I found no newer packet.</p></div>
+    </div></div></section>
+
+    <section class="section shell guide-section"><div class="section-heading"><p class="eyebrow">Boundaries matter</p><h2>What this is not.</h2></div><div class="not-grid">
+      <div><span>×</span><p><strong>Not a replacement for meshctl.</strong><br>meshctl remains the daemon, API, radio owner, and policy boundary.</p></div>
+      <div><span>×</span><p><strong>Not unrestricted shell access.</strong><br>The agent gets declared MCP tools, not arbitrary commands or a raw serial port.</p></div>
+      <div><span>×</span><p><strong>Not automatic write access.</strong><br>Writes are opt-in, validated, allowlisted, rate-limited, and disabled by default.</p></div>
+    </div></section>
+
+    <section class="closing shell"><p class="eyebrow">Start with visibility</p><h2>Let agents understand the mesh<br><em>before they act on it.</em></h2><div class="hero-actions"><a class="button primary" href="index.html#install">Install meshctl-mcp <span>↓</span></a><a class="button secondary" href="https://github.com/MunhozThiago/meshctl-mcp#readme">Read the README <span>↗</span></a></div></section>
+  </main>
+  <footer class="footer shell"><span>meshctl-mcp · GPL-3.0-or-later</span><span><a href="index.html">Overview</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp">Source</a></span></footer>
+</body>
+</html>
