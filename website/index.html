@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A safe client bridge for meshctl: observe radios, nodes, packets, routes, and live events through MCP.">
+  <meta name="theme-color" content="#0c1110">
+  <title>meshctl-mcp — A safe client bridge for meshctl</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="meshctl-mcp home"><span class="brand-mark">↗</span> meshctl-mcp</a>
+    <nav aria-label="Main navigation">
+      <a href="#tools">Tools</a>
+      <a href="#safety">Safety</a>
+      <a href="#install">Install</a>
+      <a class="nav-button" href="https://github.com/MunhozThiago/meshctl-mcp">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> companion project for meshctl</p>
+        <h1>A safe client bridge for <em>meshctl.</em></h1>
+        <p class="lede">Observe radios, nodes, packets, routes, and live events through the Model Context Protocol. Optional write actions are explicit, allowlisted, and disabled by default.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/MunhozThiago/meshctl-mcp">View source <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="trust-line"><span class="check">✓</span> Read-only by default <span class="dot">·</span> No direct radio connection <span class="dot">·</span> API v1</p>
+      </div>
+      <div class="terminal hero-terminal" aria-label="Quick start command">
+        <div class="terminal-bar"><span></span><span></span><span></span><b>quick start</b></div>
+        <div class="terminal-body"><span class="prompt">$</span> meshctl-mcp --url<br><span class="indent">http://127.0.0.1:7434</span><span class="cursor"></span></div>
+        <div class="terminal-foot"><span class="status-dot"></span> connected to meshctld API</div>
+      </div>
+    </section>
+
+    <section class="section shell" id="tools">
+      <div class="section-heading"><p class="eyebrow">What it does</p><h2>Useful context, carefully bounded.</h2><p>One small bridge between a client and the API meshctl already provides.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01</span><div class="icon">◌</div><h3>Observe</h3><p>Inspect configured radios, node state, packets, retained routes, and connection health without touching the radio directly.</p><span class="tag">read tools</span></article>
+        <article class="feature-card"><span class="feature-number">02</span><div class="icon">⌁</div><h3>Follow</h3><p>Watch meshctl's authenticated event stream for link changes, node updates, packets, messages, and requests.</p><span class="tag">live events</span></article>
+        <article class="feature-card feature-card-accent"><span class="feature-number">03</span><div class="icon">⌁</div><h3>Operate carefully</h3><p>When explicitly enabled, send text or request node data through validated, rate-limited operations.</p><span class="tag warning">disabled by default</span></article>
+      </div>
+    </section>
+
+    <section class="section architecture-section">
+      <div class="shell architecture">
+        <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One connection to the control plane.</h2><p>meshctl-mcp consumes meshctl's HTTP API and WebSocket stream. It never opens a second connection to your radios.</p></div>
+        <div class="flow" aria-label="Client to radio architecture diagram">
+          <div class="flow-node client-node"><span class="flow-icon">✦</span><strong>Client</strong><small>AI · TUI · automation</small></div>
+          <div class="flow-line"><span>stdio</span></div>
+          <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>meshctl-mcp</strong><small>policy + translation</small></div>
+          <div class="flow-line"><span>HTTP / WebSocket</span></div>
+          <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>meshctld</strong><small>existing API</small></div>
+          <div class="flow-line"><span>single radio link</span></div>
+          <div class="flow-node radio-node"><span class="flow-icon">⌁</span><strong>Radios</strong><small>Meshtastic · MeshCore</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="safety">
+      <div class="safety-layout">
+        <div class="section-heading"><p class="eyebrow">Safety model</p><h2>Trust should be visible.</h2><p>Automation gets a narrow surface. Operators keep the final say over anything that can affect the mesh.</p></div>
+        <div class="safety-list">
+          <div class="safety-item"><span>01</span><div><strong>Read tools are the default</strong><p>Observation works immediately after connecting to meshctld.</p></div></div>
+          <div class="safety-item"><span>02</span><div><strong>Writes are opt-in</strong><p>Write tools stay hidden until <code>--allow-write</code> is explicitly supplied.</p></div></div>
+          <div class="safety-item"><span>03</span><div><strong>Every write is bounded</strong><p>Inputs are validated, operations are allowlisted, and writes are rate-limited and audited.</p></div></div>
+          <div class="safety-item"><span>04</span><div><strong>meshctld remains the boundary</strong><p>Authentication, radio ownership, and optional <code>--read-only</code> enforcement stay in meshctl.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tools-section">
+      <div class="shell"><div class="section-heading"><p class="eyebrow">Tool surface</p><h2>Small enough to understand.</h2></div>
+        <div class="tool-table" role="table" aria-label="MCP tools">
+          <div class="tool-row tool-header" role="row"><span>Group</span><span>Tools</span><span>Effect</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot green"></i>Observe</span><span><code>list_radios</code> · <code>get_radio</code> · <code>get_radio_status</code></span><span class="effect read">read</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot green"></i>Mesh state</span><span><code>list_nodes</code> · <code>list_packets</code> · <code>list_routes</code></span><span class="effect read">read</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot blue"></i>Live</span><span><code>watch_events</code></span><span class="effect live">stream</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot blue"></i>Compatibility</span><span><code>check_compatibility</code></span><span class="effect read">read</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot amber"></i>Optional writes</span><span><code>send_text</code> · <code>request_node</code></span><span class="effect write">opt-in</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section install-section" id="install">
+      <div class="shell install-grid">
+        <div class="section-heading"><p class="eyebrow">Get started</p><h2>Running in a minute.</h2><p>Start meshctld, install the bridge, and point your client at the local API.</p><a class="text-link" href="https://github.com/MunhozThiago/meshctl-mcp#readme">Read the full README <span>↗</span></a></div>
+        <div class="install-steps">
+          <div class="install-step"><b>01</b><div><h3>Install</h3><div class="code-block"><span class="code-prompt">$</span> cargo install --git<br><span class="code-indent">https://github.com/MunhozThiago/meshctl-mcp</span><button class="copy-button" data-copy="cargo install --git https://github.com/MunhozThiago/meshctl-mcp" aria-label="Copy install command">copy</button></div></div></div>
+          <div class="install-step"><b>02</b><div><h3>Connect</h3><div class="code-block"><span class="code-prompt">$</span> meshctl-mcp --url<br><span class="code-indent">http://127.0.0.1:7434</span></div></div></div>
+          <div class="install-step"><b>03</b><div><h3>Configure writes only when ready</h3><div class="code-block muted"><span class="code-prompt">$</span> MESHCTL_MCP_ALLOW_WRITE=true<br><span class="code-indent">meshctl-mcp --allow-write</span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing shell"><p class="eyebrow">Built to be understood</p><h2>Keep the mesh close.<br><em>Keep automation accountable.</em></h2><div class="hero-actions"><a class="button primary" href="https://github.com/MunhozThiago/meshctl-mcp">View on GitHub <span>↗</span></a><a class="button secondary" href="https://github.com/ogarcia/meshctl">Learn about meshctl <span>↗</span></a></div></section>
+  </main>
+
+  <footer class="footer shell"><span>meshctl-mcp · GPL-3.0-or-later</span><span><a href="https://github.com/MunhozThiago/meshctl-mcp/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp/releases">Releases</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp">Source</a></span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
