@@ -36,6 +36,21 @@ meshctl-mcp --url http://127.0.0.1:7434
 
 The URL and token can also be set with `MESHCTL_URL` and `MESHCTL_TOKEN`.
 
+## Distribution and companion clients
+
+The public landing page is hosted at
+<https://munhozthiago.github.io/meshctl-mcp/>. Treat this repository as the
+default companion client for meshctl: install `meshctl`/`meshctld` first, then
+register `meshctl-mcp` in an MCP-capable client using the configuration above.
+The repository page, README, releases, and the site should all point to the
+same tested release rather than a separate unofficial distribution channel.
+
+The planned TUI belongs in this repository initially. It can share the API
+client, compatibility checks, write policy, and configuration with the MCP
+binary while shipping as a separate `meshctl-tui` binary. Splitting it into a
+new repository only becomes worthwhile if its release cadence, dependencies,
+or maintainership diverge significantly.
+
 The bridge uses a 15-second request timeout by default. Change it with
 `--timeout-ms` or `MESHCTL_TIMEOUT_MS`; event watches are always capped at one
 minute. Never put `MESHCTL_TOKEN` in a checked-in MCP configuration file.
