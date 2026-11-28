@@ -47,6 +47,7 @@ The initial surface is intentionally read-only:
 - `list_radios`
 - `get_radio`
 - `get_radio_status`
+- `list_channels`
 - `list_nodes`
 - `list_packets`
 - `list_routes`
@@ -61,6 +62,10 @@ include the daemon's status and error body.
 `/api/openapi.json`. `watch_events` authenticates to `/api/v1/events`, collects
 events for a bounded interval, and returns them; it never sends a radio or
 administration request.
+
+Use `list_channels` before a channel write. The MCP deliberately does not
+assume that channel 0 is a test channel: an agent or operator must inspect the
+returned names, roles, and indexes and explicitly select the intended channel.
 
 ## Write operations
 

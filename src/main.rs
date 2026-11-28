@@ -154,6 +154,7 @@ impl ApiClient {
             "/api/v1/radios",
             "/api/v1/radios/{radio}",
             "/api/v1/radios/{radio}/status",
+            "/api/v1/radios/{radio}/channels",
             "/api/v1/radios/{radio}/nodes",
             "/api/v1/radios/{radio}/packets",
             "/api/v1/radios/{radio}/packets/{id}/routes",
@@ -307,6 +308,12 @@ fn tools(allow_write: bool) -> Value {
             &["radio"],
         ),
         tool(
+            "list_channels",
+            "List channels configured on a radio. Use this before sending to a channel so the destination is explicit.",
+            json!({ "radio": { "type": "integer", "description": "meshctl radio id" } }),
+            &["radio"],
+        ),
+        tool(
             "list_nodes",
             "List nodes known by a radio, newest heard first.",
             json!({ "radio": { "type": "integer", "description": "meshctl radio id" } }),
@@ -387,6 +394,7 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
         "list_radios" => api.get("radios", &[]).await,
         "get_radio" => api.get(&format!("radios/{}", radio()?), &[]).await,
         "get_radio_status" => api.get(&format!("radios/{}/status", radio()?), &[]).await,
+        "list_channels" => api.get(&format!("radios/{}/channels", radio()?), &[]).await,
         "list_nodes" => api.get(&format!("radios/{}/nodes", radio()?), &[]).await,
         "list_packets" => {
             let mut q = Vec::new();
@@ -579,7 +587,7 @@ mod tests {
     #[test]
     fn tool_surface_is_read_only_and_has_required_parameters() {
         let tools = tools(false)["tools"].as_array().unwrap().to_vec();
-        assert_eq!(tools.len(), 8);
+        assert_eq!(tools.len(), 9);
         assert!(
             tools
                 .iter()
@@ -612,6 +620,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn lists_channels_before_writes() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/api/v1/radios/7/channels"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                {"index": 0, "name": "Primary", "role": "PRIMARY"},
+                {"index": 3, "name": "Test", "role": "SECONDARY"}
+            ])))
+            .mount(&server)
+            .await;
+        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000).unwrap();
+        let value = call_tool(&api, "list_channels", &json!({"radio": 7}))
+            .await
+            .unwrap();
+        assert_eq!(value[1]["name"], "Test");
+        assert_eq!(value[1]["index"], 3);
+    }
+
+    #[tokio::test]
     async fn client_reports_api_errors() {
         let server = MockServer::start().await;
         Mock::given(method("GET"))
@@ -639,6 +666,7 @@ mod tests {
                     "/api/v1/radios": {},
                     "/api/v1/radios/{radio}": {},
                     "/api/v1/radios/{radio}/status": {},
+                    "/api/v1/radios/{radio}/channels": {},
                     "/api/v1/radios/{radio}/nodes": {},
                     "/api/v1/radios/{radio}/packets": {},
                     "/api/v1/radios/{radio}/packets/{id}/routes": {},

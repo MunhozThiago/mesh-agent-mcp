@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0c1110">
   <title>Why meshctl-mcp? — A practical guide</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="extra.css">
 </head>
 <body>
   <header class="topbar">
@@ -62,6 +63,12 @@
       <div class="conversation-line tool-line"><b>TOOLS</b><p><code>list_nodes</code> → node found · <code>list_packets</code> → last packet 4 minutes ago</p></div>
       <div class="conversation-line agent-line"><b>AGENT</b><p>Yes. It is known to meshctld and was last heard from 4 minutes ago. I found no newer packet.</p></div>
     </div></div></section>
+
+    <section class="section shell guide-section"><div class="section-heading"><p class="eyebrow">Agent examples</p><h2>What can an agent do?</h2><p>These examples show the intended progression: discover, inspect, explain, then act only when explicitly authorized.</p></div><div class="example-grid">
+      <article class="example-card"><span class="feature-number">READ</span><h3>Health summary</h3><p>“Is my radio connected and what is its firmware?”</p><code>list_radios → get_radio_status</code><small>Returns link state, hardware, firmware, region, and local node identity.</small></article>
+      <article class="example-card"><span class="feature-number">LIVE</span><h3>Watch the mesh</h3><p>“Tell me when a node or packet changes.”</p><code>watch_events</code><small>Collects the authenticated meshctld event stream for a bounded duration.</small></article>
+      <article class="example-card"><span class="feature-number">WRITE</span><h3>Test channel message</h3><p>“Find the test channel, confirm it, then send this message.”</p><code>list_channels → send_text</code><small>Channel discovery comes first; writes require explicit opt-in and remain audited and rate-limited.</small></article>
+    </div></section>
 
     <section class="section shell guide-section"><div class="section-heading"><p class="eyebrow">Boundaries matter</p><h2>What this is not.</h2></div><div class="not-grid">
       <div><span>×</span><p><strong>Not a replacement for meshctl.</strong><br>meshctl remains the daemon, API, radio owner, and policy boundary.</p></div>

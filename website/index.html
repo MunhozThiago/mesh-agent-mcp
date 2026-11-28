@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0c1110">
   <title>meshctl-mcp — A safe client bridge for meshctl</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="extra.css">
 </head>
 <body>
   <header class="topbar">
@@ -51,15 +52,18 @@
     <section class="section architecture-section">
       <div class="shell architecture">
         <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One connection to the control plane.</h2><p>meshctl-mcp consumes meshctl's HTTP API and WebSocket stream. It never opens a second connection to your radios.</p></div>
-        <div class="flow" aria-label="Client to radio architecture diagram">
-          <div class="flow-node client-node"><span class="flow-icon">✦</span><strong>Client</strong><small>AI · TUI · automation</small></div>
-          <div class="flow-line"><span>stdio</span></div>
-          <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>meshctl-mcp</strong><small>policy + translation</small></div>
+        <div class="flow architecture-flow" aria-label="Agent to LoRa radio architecture diagram">
+          <div class="flow-node client-node"><span class="flow-icon">✦</span><strong>Agent</strong><small>AI · TUI · automation</small></div>
+          <div class="flow-line"><span>MCP / stdio</span></div>
+          <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>meshctl-mcp</strong><small>tools · policy · audit</small></div>
           <div class="flow-line"><span>HTTP / WebSocket</span></div>
-          <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>meshctld</strong><small>existing API</small></div>
-          <div class="flow-line"><span>single radio link</span></div>
-          <div class="flow-node radio-node"><span class="flow-icon">⌁</span><strong>Radios</strong><small>Meshtastic · MeshCore</small></div>
+          <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>meshctld</strong><small>control plane</small></div>
+          <div class="flow-line"><span>TCP / serial</span></div>
+          <div class="flow-node radio-node"><span class="flow-icon">⌁</span><strong>Meshtastic radio</strong><small>firmware + channels</small></div>
+          <div class="flow-line"><span>LoRa / RF</span></div>
+          <div class="flow-node lora-node"><span class="flow-icon">◉</span><strong>Mesh</strong><small>nodes · hops · packets</small></div>
         </div>
+        <p class="architecture-caption"><span>Control plane</span> stays on your network. <span>LoRa</span> carries mesh traffic between Meshtastic nodes; the MCP never connects to LoRa directly.</p>
       </div>
     </section>
 
@@ -79,7 +83,7 @@
       <div class="shell"><div class="section-heading"><p class="eyebrow">Tool surface</p><h2>Small enough to understand.</h2></div>
         <div class="tool-table" role="table" aria-label="MCP tools">
           <div class="tool-row tool-header" role="row"><span>Group</span><span>Tools</span><span>Effect</span></div>
-          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot green"></i>Observe</span><span><code>list_radios</code> · <code>get_radio</code> · <code>get_radio_status</code></span><span class="effect read">read</span></div>
+          <div class="tool-row" role="row"><span class="group-label"><i class="group-dot green"></i>Observe</span><span><code>list_radios</code> · <code>get_radio</code> · <code>get_radio_status</code> · <code>list_channels</code></span><span class="effect read">read</span></div>
           <div class="tool-row" role="row"><span class="group-label"><i class="group-dot green"></i>Mesh state</span><span><code>list_nodes</code> · <code>list_packets</code> · <code>list_routes</code></span><span class="effect read">read</span></div>
           <div class="tool-row" role="row"><span class="group-label"><i class="group-dot blue"></i>Live</span><span><code>watch_events</code></span><span class="effect live">stream</span></div>
           <div class="tool-row" role="row"><span class="group-label"><i class="group-dot blue"></i>Compatibility</span><span><code>check_compatibility</code></span><span class="effect read">read</span></div>
