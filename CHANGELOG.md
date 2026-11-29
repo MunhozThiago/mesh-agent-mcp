@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add the read-only `meshctl-tui` terminal monitor for configured radios.
+- Bound direct-provider subprocess runtime and output size.
+- Reject unsafe Meshtastic sections, destinations, and channel indexes.
+- Publish the primary, compatibility, and TUI binaries for every release target.
+
 ## 0.3.0
 
 - Rename the project to `mesh-agent-mcp` as the generic multi-provider agent

@@ -82,6 +82,19 @@ The bridge uses a 15-second request timeout by default. Change it with
 `--timeout-ms` or `MESHCTL_TIMEOUT_MS`; event watches are always capped at one
 minute. Never put `MESHCTL_TOKEN` in a checked-in MCP configuration file.
 
+### Read-only terminal monitor
+
+The release also includes `meshctl-tui`, a small read-only terminal UI for
+checking configured radios without granting write access:
+
+```text
+meshctl-tui --url http://127.0.0.1:7434
+```
+
+Use `r` to refresh, the arrow keys to select a radio, and `q` or `Esc` to quit.
+The TUI uses the authenticated `/api/v1/radios` endpoint and does not open a
+radio connection or expose mutation controls.
+
 ## Tools
 
 The initial surface is intentionally read-only:

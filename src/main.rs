@@ -20,6 +20,8 @@ use tokio_tungstenite::{connect_async, tungstenite::Message};
 const PROTOCOL_VERSION: &str = "2025-06-18";
 const SERVER_NAME: &str = "mesh-agent-mcp";
 const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
+const MAX_MCP_REQUEST_BYTES: usize = 1_048_576;
+const MAX_CLI_OUTPUT_BYTES: usize = 1_048_576;
 
 #[derive(Debug, Parser)]
 #[command(about = "Guarded multi-provider MCP toolset for mesh systems")]
@@ -73,6 +75,7 @@ struct MeshtasticClient {
     allow_write: bool,
     write_min_interval: Duration,
     last_write: Arc<Mutex<Option<Instant>>>,
+    timeout: Duration,
 }
 
 impl MeshtasticClient {
@@ -99,17 +102,29 @@ impl MeshtasticClient {
         }
 
         let mut command = Command::new(&self.command);
+        command.kill_on_drop(true);
         if let Some(host) = &self.host {
             command.args(["--host", host]);
         }
         if let Some(port) = &self.port {
             command.args(["--port", port]);
         }
-        let output = command
-            .args(arguments)
-            .output()
+        let output = tokio::time::timeout(self.timeout, command.args(arguments).output())
             .await
+            .map_err(|_| {
+                anyhow::anyhow!(
+                    "Meshtastic CLI timed out after {} ms",
+                    self.timeout.as_millis()
+                )
+            })?
             .with_context(|| format!("running Meshtastic CLI `{}`", self.command))?;
+        if output.stdout.len() > MAX_CLI_OUTPUT_BYTES || output.stderr.len() > MAX_CLI_OUTPUT_BYTES
+        {
+            bail!(
+                "Meshtastic CLI output exceeded {} bytes",
+                MAX_CLI_OUTPUT_BYTES
+            )
+        }
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
         if !output.status.success() {
@@ -623,6 +638,9 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
             {
                 bail!("section contains unsupported characters")
             }
+            if !safe_meshtastic_section(section) {
+                bail!("configuration section is not safe to expose")
+            }
             meshtastic(api)?
                 .run(
                     &["--get".into(), section.to_owned(), "--no-time".into()],
@@ -643,6 +661,12 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
             if channel.is_none() && destination.is_none() {
                 bail!("channel or destination is required")
             }
+            if channel.is_some_and(|value| value > 7) {
+                bail!("channel must be between 0 and 7")
+            }
+            if destination.is_some_and(|value| !valid_meshtastic_destination(value)) {
+                bail!("destination must be a Meshtastic node number or !-prefixed hex id")
+            }
             let mut args = vec!["--sendtext".into(), text.to_owned(), "--no-time".into()];
             if let Some(channel) = channel {
                 args.extend(["--ch-index".into(), channel.to_string()]);
@@ -659,6 +683,9 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
                 .context("missing destination")?;
             if destination.is_empty() {
                 bail!("destination must not be empty")
+            }
+            if !valid_meshtastic_destination(destination) {
+                bail!("destination must be a Meshtastic node number or !-prefixed hex id")
             }
             meshtastic(api)?
                 .run(
@@ -680,6 +707,22 @@ fn meshtastic(api: &ApiClient) -> Result<&MeshtasticClient> {
     api.meshtastic
         .as_ref()
         .context("Meshtastic provider is disabled; configure MESHTASTIC_HOST or MESHTASTIC_PORT")
+}
+
+fn safe_meshtastic_section(section: &str) -> bool {
+    matches!(
+        section,
+        "device" | "display" | "lora" | "module" | "network" | "position" | "power"
+    )
+}
+
+fn valid_meshtastic_destination(destination: &str) -> bool {
+    if destination.starts_with('-') || destination.is_empty() {
+        return false;
+    }
+    let value = destination.strip_prefix('!').unwrap_or(destination);
+    (value.len() == 8 && value.chars().all(|c| c.is_ascii_hexdigit()))
+        || value.parse::<u32>().is_ok()
 }
 
 async fn handle(api: &ApiClient, request: RpcRequest) -> Option<RpcResponse> {
@@ -730,6 +773,17 @@ async fn run(api: ApiClient) -> Result<()> {
     let mut lines = stdin.lines();
     let mut stdout = tokio::io::stdout();
     while let Some(line) = lines.next_line().await? {
+        if line.len() > MAX_MCP_REQUEST_BYTES {
+            let response = serde_json::to_string(&RpcResponse::error(
+                Value::Null,
+                -32600,
+                format!("request exceeds {} bytes", MAX_MCP_REQUEST_BYTES),
+            ))?;
+            stdout.write_all(response.as_bytes()).await?;
+            stdout.write_all(b"\n").await?;
+            stdout.flush().await?;
+            continue;
+        }
         if line.trim().is_empty() {
             continue;
         }
@@ -769,6 +823,7 @@ async fn main() -> Result<()> {
                 allow_write: args.allow_write,
                 write_min_interval: Duration::from_millis(args.write_min_interval_ms),
                 last_write: Arc::new(Mutex::new(None)),
+                timeout: Duration::from_millis(args.timeout_ms.max(1)),
             }
         });
     run(ApiClient::new(
@@ -828,6 +883,17 @@ mod tests {
             .collect();
         assert!(names.contains(&"meshtastic_send_text"));
         assert!(names.contains(&"meshtastic_request_telemetry"));
+    }
+
+    #[test]
+    fn direct_provider_input_boundaries_are_enforced() {
+        assert!(safe_meshtastic_section("lora"));
+        assert!(safe_meshtastic_section("power"));
+        assert!(!safe_meshtastic_section("security"));
+        assert!(valid_meshtastic_destination("!aabbccdd"));
+        assert!(valid_meshtastic_destination("123456"));
+        assert!(!valid_meshtastic_destination("--all"));
+        assert!(!valid_meshtastic_destination("!not-hex"));
     }
 
     #[tokio::test]
