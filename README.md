@@ -36,6 +36,23 @@ meshctl-mcp --url http://127.0.0.1:7434
 
 The URL and token can also be set with `MESHCTL_URL` and `MESHCTL_TOKEN`.
 
+### Optional Meshtastic provider
+
+The direct provider is disabled unless a Meshtastic host or serial port is
+explicitly configured. Use it only for a device that is not already owned by
+`meshctld`; the MCP does not arbitrate two clients connected to the same radio.
+
+```powershell
+$env:MESHTASTIC_HOST = "192.168.1.162"
+meshctl-mcp --url http://127.0.0.1:7434
+```
+
+This adds bounded `meshtastic_info`, `meshtastic_nodes`, and
+`meshtastic_get` tools. With `--allow-write`, it also adds
+`meshtastic_send_text` and `meshtastic_request_telemetry`. The provider invokes
+the official `meshtastic` executable with an argument allowlist; it never
+accepts arbitrary shell commands.
+
 ## Distribution and companion clients
 
 The public landing page is hosted at
@@ -44,6 +61,11 @@ default companion client for meshctl: install `meshctl`/`meshctld` first, then
 register `meshctl-mcp` in an MCP-capable client using the configuration above.
 The repository page, README, releases, and the site should all point to the
 same tested release rather than a separate unofficial distribution channel.
+
+For `v0.2.0` and later, use the platform binary from
+<https://github.com/MunhozThiago/meshctl-mcp/releases> and verify it with the
+published `SHA256SUMS` file. The tagged release workflow runs the test suite
+before building Linux, macOS, and Windows artifacts.
 
 The planned TUI belongs in this repository initially. It can share the API
 client, compatibility checks, write policy, and configuration with the MCP

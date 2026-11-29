@@ -43,7 +43,7 @@
           <a class="button primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
           <a class="button secondary" href="https://github.com/MunhozThiago/meshctl-mcp">View source <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="trust-line"><span class="check">✓</span> Read-only by default <span class="dot">·</span> No direct radio connection <span class="dot">·</span> API v1</p>
+        <p class="trust-line"><span class="check">✓</span> Read-only by default <span class="dot">·</span> Providers are explicit <span class="dot">·</span> No arbitrary shell</p>
       </div>
       <div class="terminal hero-terminal" aria-label="Quick start command">
         <div class="terminal-bar"><span></span><span></span><span></span><b>quick start</b></div>
@@ -63,7 +63,7 @@
 
     <section class="section architecture-section">
       <div class="shell architecture">
-        <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One connection to the control plane.</h2><p>meshctl-mcp consumes meshctl's HTTP API and WebSocket stream. It never opens a second connection to your radios.</p></div>
+        <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One agent surface. Clear ownership.</h2><p>meshctl-mcp can use meshctld's control plane or an explicitly configured Meshtastic CLI provider. It never silently opens a second connection to a radio already owned by meshctld.</p></div>
         <div class="flow architecture-flow" aria-label="Agent to LoRa radio architecture diagram">
           <div class="flow-node client-node"><span class="flow-icon">✦</span><strong>Agent</strong><small>AI · TUI · automation</small></div>
           <div class="flow-line"><span>MCP / stdio</span></div>
@@ -75,7 +75,7 @@
           <div class="flow-line"><span>LoRa / RF</span></div>
           <div class="flow-node lora-node"><span class="flow-icon">◉</span><strong>Mesh</strong><small>nodes · hops · packets</small></div>
         </div>
-        <p class="architecture-caption"><span>Control plane</span> stays on your network. <span>LoRa</span> carries mesh traffic between Meshtastic nodes; the MCP never connects to LoRa directly.</p>
+        <p class="architecture-caption"><span>Control plane</span> stays on your network. <span>LoRa</span> carries mesh traffic between Meshtastic nodes. Direct CLI access is opt-in and must use a separately owned radio.</p>
       </div>
     </section>
 

@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::process::Command;
 use tokio::time::{Duration, timeout};
 use tokio_tungstenite::{connect_async, tungstenite::Message};
 
@@ -42,6 +43,15 @@ struct Args {
         default_value_t = 1_000
     )]
     write_min_interval_ms: u64,
+    /// Path or command name for the official Meshtastic CLI.
+    #[arg(long, env = "MESHTASTIC_CLI", default_value = "meshtastic")]
+    meshtastic_cli: String,
+    /// Meshtastic device host. Setting this enables the direct Meshtastic provider.
+    #[arg(long, env = "MESHTASTIC_HOST")]
+    meshtastic_host: Option<String>,
+    /// Meshtastic serial port. Setting this enables the direct Meshtastic provider.
+    #[arg(long, env = "MESHTASTIC_PORT")]
+    meshtastic_port: Option<String>,
 }
 
 #[derive(Clone)]
@@ -52,6 +62,74 @@ struct ApiClient {
     allow_write: bool,
     write_min_interval: Duration,
     last_write: Arc<Mutex<Option<Instant>>>,
+    meshtastic: Option<MeshtasticClient>,
+}
+
+#[derive(Clone)]
+struct MeshtasticClient {
+    command: String,
+    host: Option<String>,
+    port: Option<String>,
+    allow_write: bool,
+    write_min_interval: Duration,
+    last_write: Arc<Mutex<Option<Instant>>>,
+}
+
+impl MeshtasticClient {
+    async fn run(&self, arguments: &[String], write: bool) -> Result<Value> {
+        if write {
+            if !self.allow_write {
+                bail!("Meshtastic write operations are disabled; restart with --allow-write")
+            }
+            let mut last = self
+                .last_write
+                .lock()
+                .map_err(|_| anyhow::anyhow!("Meshtastic write limiter is unavailable"))?;
+            if let Some(previous) = *last {
+                let elapsed = previous.elapsed();
+                if elapsed < self.write_min_interval {
+                    bail!(
+                        "Meshtastic write rate limit: retry in {} ms",
+                        (self.write_min_interval - elapsed).as_millis()
+                    )
+                }
+            }
+            *last = Some(Instant::now());
+            eprintln!(
+                "meshctl-mcp audit: Meshtastic write operation={:?}",
+                arguments
+            );
+        }
+
+        let mut command = Command::new(&self.command);
+        if let Some(host) = &self.host {
+            command.args(["--host", host]);
+        }
+        if let Some(port) = &self.port {
+            command.args(["--port", port]);
+        }
+        let output = command
+            .args(arguments)
+            .output()
+            .await
+            .with_context(|| format!("running Meshtastic CLI `{}`", self.command))?;
+        let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+        let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+        if !output.status.success() {
+            bail!(
+                "Meshtastic CLI exited with {}: {}",
+                output.status,
+                if stderr.is_empty() { stdout } else { stderr }
+            )
+        }
+        Ok(json!({
+            "provider": "meshtastic-cli",
+            "command": self.command,
+            "stdout": stdout,
+            "stderr": stderr,
+            "exit_code": output.status.code(),
+        }))
+    }
 }
 
 impl ApiClient {
@@ -61,6 +139,7 @@ impl ApiClient {
         timeout_ms: u64,
         allow_write: bool,
         write_min_interval_ms: u64,
+        meshtastic: Option<MeshtasticClient>,
     ) -> Result<Self> {
         let base_url = base_url.trim_end_matches('/').to_owned();
         let parsed = reqwest::Url::parse(&base_url).context("invalid meshctl URL")?;
@@ -77,6 +156,7 @@ impl ApiClient {
             allow_write,
             write_min_interval: Duration::from_millis(write_min_interval_ms),
             last_write: Arc::new(Mutex::new(None)),
+            meshtastic,
         })
     }
 
@@ -287,7 +367,7 @@ fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> 
     })
 }
 
-fn tools(allow_write: bool) -> Value {
+fn tools(allow_write: bool, meshtastic: bool) -> Value {
     let mut available = vec![
         tool(
             "list_radios",
@@ -369,6 +449,48 @@ fn tools(allow_write: bool) -> Value {
                 "channel": { "type": "integer", "minimum": 0 }, "seconds": { "type": "integer", "minimum": 1 }
             }), &["radio", "node", "kind"])
         ]);
+    }
+    if meshtastic {
+        available.extend([
+            tool(
+                "meshtastic_info",
+                "Read information from an explicitly configured Meshtastic device using the official CLI. This direct provider must not target a radio already owned by meshctld.",
+                json!({}),
+                &[],
+            ),
+            tool(
+                "meshtastic_nodes",
+                "List nodes from an explicitly configured Meshtastic device using the official CLI.",
+                json!({}),
+                &[],
+            ),
+            tool(
+                "meshtastic_get",
+                "Read one configuration section from an explicitly configured Meshtastic device.",
+                json!({ "section": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" } }),
+                &["section"],
+            ),
+        ]);
+        if allow_write {
+            available.extend([
+                tool(
+                    "meshtastic_send_text",
+                    "Send text through the explicitly configured Meshtastic device. Requires a channel or destination and explicit write enablement.",
+                    json!({
+                        "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+                        "channel": { "type": "integer", "minimum": 0, "maximum": 7 },
+                        "destination": { "type": "string", "minLength": 1 }
+                    }),
+                    &["text"],
+                ),
+                tool(
+                    "meshtastic_request_telemetry",
+                    "Request telemetry from a destination through the explicitly configured Meshtastic device.",
+                    json!({ "destination": { "type": "string", "minLength": 1 } }),
+                    &["destination"],
+                ),
+            ]);
+        }
     }
     json!({ "tools": available })
 }
@@ -483,8 +605,84 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
             api.post(&format!("radios/{}/requests", radio()?), body)
                 .await
         }
+        "meshtastic_info" => {
+            meshtastic(api)?
+                .run(&["--info".into(), "--no-time".into()], false)
+                .await
+        }
+        "meshtastic_nodes" => {
+            meshtastic(api)?
+                .run(&["--nodes".into(), "--no-time".into()], false)
+                .await
+        }
+        "meshtastic_get" => {
+            let section = params
+                .get("section")
+                .and_then(Value::as_str)
+                .context("missing section")?;
+            if !section
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+            {
+                bail!("section contains unsupported characters")
+            }
+            meshtastic(api)?
+                .run(
+                    &["--get".into(), section.to_owned(), "--no-time".into()],
+                    false,
+                )
+                .await
+        }
+        "meshtastic_send_text" => {
+            let text = params
+                .get("text")
+                .and_then(Value::as_str)
+                .context("missing text")?;
+            if text.is_empty() || text.len() > 200 {
+                bail!("text must contain between 1 and 200 UTF-8 bytes")
+            }
+            let channel = params.get("channel").and_then(Value::as_u64);
+            let destination = params.get("destination").and_then(Value::as_str);
+            if channel.is_none() && destination.is_none() {
+                bail!("channel or destination is required")
+            }
+            let mut args = vec!["--sendtext".into(), text.to_owned(), "--no-time".into()];
+            if let Some(channel) = channel {
+                args.extend(["--ch-index".into(), channel.to_string()]);
+            }
+            if let Some(destination) = destination {
+                args.extend(["--dest".into(), destination.to_owned()]);
+            }
+            meshtastic(api)?.run(&args, true).await
+        }
+        "meshtastic_request_telemetry" => {
+            let destination = params
+                .get("destination")
+                .and_then(Value::as_str)
+                .context("missing destination")?;
+            if destination.is_empty() {
+                bail!("destination must not be empty")
+            }
+            meshtastic(api)?
+                .run(
+                    &[
+                        "--request-telemetry".into(),
+                        "--dest".into(),
+                        destination.to_owned(),
+                        "--no-time".into(),
+                    ],
+                    true,
+                )
+                .await
+        }
         _ => bail!("unknown tool: {name}"),
     }
+}
+
+fn meshtastic(api: &ApiClient) -> Result<&MeshtasticClient> {
+    api.meshtastic
+        .as_ref()
+        .context("Meshtastic provider is disabled; configure MESHTASTIC_HOST or MESHTASTIC_PORT")
 }
 
 async fn handle(api: &ApiClient, request: RpcRequest) -> Option<RpcResponse> {
@@ -501,10 +699,10 @@ async fn handle(api: &ApiClient, request: RpcRequest) -> Option<RpcResponse> {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": SERVER_NAME, "version": SERVER_VERSION },
-                "instructions": "This server exposes read-only meshctl observation tools. It cannot send messages or change radio configuration."
+                "instructions": "This server exposes meshctl tools and, when explicitly configured, bounded Meshtastic CLI tools. Direct Meshtastic access must not target a radio already owned by meshctld. Writes are disabled unless explicitly enabled."
             }),
         ),
-        "tools/list" => RpcResponse::result(id, tools(api.allow_write)),
+        "tools/list" => RpcResponse::result(id, tools(api.allow_write, api.meshtastic.is_some())),
         "tools/call" => {
             let name = request
                 .params
@@ -565,12 +763,24 @@ async fn run(api: ApiClient) -> Result<()> {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
+    let meshtastic =
+        (args.meshtastic_host.is_some() || args.meshtastic_port.is_some()).then(|| {
+            MeshtasticClient {
+                command: args.meshtastic_cli.clone(),
+                host: args.meshtastic_host.clone(),
+                port: args.meshtastic_port.clone(),
+                allow_write: args.allow_write,
+                write_min_interval: Duration::from_millis(args.write_min_interval_ms),
+                last_write: Arc::new(Mutex::new(None)),
+            }
+        });
     run(ApiClient::new(
         args.url,
         args.token,
         args.timeout_ms,
         args.allow_write,
         args.write_min_interval_ms,
+        meshtastic,
     )?)
     .await
 }
@@ -586,7 +796,7 @@ mod tests {
 
     #[test]
     fn tool_surface_is_read_only_and_has_required_parameters() {
-        let tools = tools(false)["tools"].as_array().unwrap().to_vec();
+        let tools = tools(false, false)["tools"].as_array().unwrap().to_vec();
         assert_eq!(tools.len(), 9);
         assert!(
             tools
@@ -603,6 +813,26 @@ mod tests {
         );
     }
 
+    #[test]
+    fn direct_provider_tools_are_opt_in_and_writes_need_allow_write() {
+        let read_tools = tools(false, true)["tools"].as_array().unwrap().to_vec();
+        let names: Vec<_> = read_tools
+            .iter()
+            .map(|tool| tool["name"].as_str().unwrap())
+            .collect();
+        assert!(names.contains(&"meshtastic_info"));
+        assert!(names.contains(&"meshtastic_nodes"));
+        assert!(!names.contains(&"meshtastic_send_text"));
+
+        let write_tools = tools(true, true)["tools"].as_array().unwrap().to_vec();
+        let names: Vec<_> = write_tools
+            .iter()
+            .map(|tool| tool["name"].as_str().unwrap())
+            .collect();
+        assert!(names.contains(&"meshtastic_send_text"));
+        assert!(names.contains(&"meshtastic_request_telemetry"));
+    }
+
     #[tokio::test]
     async fn client_sends_token_and_reads_json() {
         let server = MockServer::start().await;
@@ -612,7 +842,15 @@ mod tests {
             .respond_with(ResponseTemplate::new(200).set_body_json(json!([{"num": 7}])))
             .mount(&server)
             .await;
-        let api = ApiClient::new(server.uri(), Some("secret".into()), 1_000, false, 1_000).unwrap();
+        let api = ApiClient::new(
+            server.uri(),
+            Some("secret".into()),
+            1_000,
+            false,
+            1_000,
+            None,
+        )
+        .unwrap();
         let value = call_tool(&api, "list_nodes", &json!({"radio": 7}))
             .await
             .unwrap();
@@ -630,7 +868,7 @@ mod tests {
             ])))
             .mount(&server)
             .await;
-        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000).unwrap();
+        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000, None).unwrap();
         let value = call_tool(&api, "list_channels", &json!({"radio": 7}))
             .await
             .unwrap();
@@ -646,7 +884,7 @@ mod tests {
             .respond_with(ResponseTemplate::new(401).set_body_json(json!({"error":"unauthorized"})))
             .mount(&server)
             .await;
-        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000).unwrap();
+        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000, None).unwrap();
         let error = call_tool(&api, "list_radios", &json!({}))
             .await
             .unwrap_err()
@@ -675,7 +913,7 @@ mod tests {
             })))
             .mount(&server)
             .await;
-        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000).unwrap();
+        let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000, None).unwrap();
         let result = api.compatibility().await.unwrap();
         assert_eq!(result["compatible"], true);
         assert_eq!(result["meshctl_version"], "0.7.0");
@@ -683,8 +921,15 @@ mod tests {
 
     #[tokio::test]
     async fn protocol_handles_initialize_and_unknown_tools() {
-        let api =
-            ApiClient::new("http://127.0.0.1:7434".into(), None, 1_000, false, 1_000).unwrap();
+        let api = ApiClient::new(
+            "http://127.0.0.1:7434".into(),
+            None,
+            1_000,
+            false,
+            1_000,
+            None,
+        )
+        .unwrap();
         let initialize = handle(
             &api,
             serde_json::from_value(
@@ -715,7 +960,7 @@ mod tests {
             .respond_with(ResponseTemplate::new(202).set_body_json(json!({"id": 1})))
             .mount(&server)
             .await;
-        let disabled = ApiClient::new(server.uri(), None, 1_000, false, 0).unwrap();
+        let disabled = ApiClient::new(server.uri(), None, 1_000, false, 0, None).unwrap();
         assert!(
             call_tool(
                 &disabled,
@@ -727,7 +972,7 @@ mod tests {
             .to_string()
             .contains("write operations are disabled")
         );
-        let enabled = ApiClient::new(server.uri(), None, 1_000, true, 0).unwrap();
+        let enabled = ApiClient::new(server.uri(), None, 1_000, true, 0, None).unwrap();
         assert_eq!(
             call_tool(
                 &enabled,

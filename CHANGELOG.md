@@ -8,3 +8,10 @@
 - Added request timeouts, write rate limiting, stderr audit records, API
   compatibility checks, security guidance, cross-platform CI, and tagged
   binary release automation.
+## 0.2.0
+
+- Add an opt-in Meshtastic CLI provider with bounded read tools and audited
+  write tools.
+- Add explicit provider configuration through `MESHTASTIC_HOST` or
+  `MESHTASTIC_PORT`.
+- Add release artifacts with checksums.

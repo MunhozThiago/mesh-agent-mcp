@@ -77,6 +77,7 @@
       <article class="example-card"><span class="feature-number">READ</span><h3>Health summary</h3><p>“Is my radio connected and what is its firmware?”</p><code>list_radios → get_radio_status</code><small>Returns link state, hardware, firmware, region, and local node identity.</small></article>
       <article class="example-card"><span class="feature-number">LIVE</span><h3>Watch the mesh</h3><p>“Tell me when a node or packet changes.”</p><code>watch_events</code><small>Collects the authenticated meshctld event stream for a bounded duration.</small></article>
       <article class="example-card"><span class="feature-number">WRITE</span><h3>Test channel message</h3><p>“Find the test channel, confirm it, then send this message.”</p><code>list_channels → send_text</code><small>Channel discovery comes first; writes require explicit opt-in and remain audited and rate-limited.</small></article>
+      <article class="example-card"><span class="feature-number">PROVIDER</span><h3>Inspect a separate device</h3><p>“Read the info from the Meshtastic device on my bench.”</p><code>meshtastic_info → meshtastic_nodes</code><small>Enabled only with MESHTASTIC_HOST or MESHTASTIC_PORT, and never intended for a radio already managed by meshctld.</small></article>
     </div></section>
 
     <section class="section shell guide-section"><div class="section-heading"><p class="eyebrow">Boundaries matter</p><h2>What this is not.</h2></div><div class="not-grid">
