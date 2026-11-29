@@ -1,6 +1,6 @@
 # Security policy
 
-`meshctl-mcp` is read-only by default. It can read mesh topology, packet
+`mesh-agent-mcp` is read-only by default. It can read mesh topology, packet
 metadata, retained routes, and live events from a `meshctld` instance. Optional
 write tools require explicit `--allow-write` enablement, input validation, and
 rate limiting.

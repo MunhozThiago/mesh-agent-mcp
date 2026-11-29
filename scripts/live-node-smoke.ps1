@@ -7,8 +7,8 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $meshctl = Join-Path (Split-Path -Parent $repo) 'meshctl'
 $meshctld = Join-Path $meshctl 'target\debug\meshctld.exe'
-$mcp = Join-Path $repo 'target\debug\meshctl-mcp.exe'
-$data = Join-Path $env:TEMP ('meshctl-mcp-live-' + [guid]::NewGuid().ToString('N'))
+$mcp = Join-Path $repo 'target\debug\mesh-agent-mcp.exe'
+$data = Join-Path $env:TEMP ('mesh-agent-mcp-live-' + [guid]::NewGuid().ToString('N'))
 
 function Wait-Http([string]$uri) {
   for ($i = 0; $i -lt 30; $i++) {
@@ -58,7 +58,7 @@ try {
   $test = @($channels | Where-Object { $_.name -and $_.name -match '(?i)test' }) | Select-Object -First 1
   if (-not $test) { throw 'No channel with "test" in its name was found; no message was sent.' }
   $channel = [int]$test.index
-  $message = "meshctl-mcp live write test $(Get-Date -Format o)"
+  $message = "mesh-agent-mcp live write test $(Get-Date -Format o)"
   $send = Invoke-Mcp $mcpProcess 3 'send_text' @{ radio = 1; channel = $channel; text = $message }
   $send | ConvertTo-Json -Depth 8
   Write-Output "SENT channel=$channel message=$message"

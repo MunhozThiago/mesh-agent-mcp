@@ -1,4 +1,4 @@
-# meshctl-mcp website plan
+# mesh-agent-mcp website plan
 
 ## Goal
 
@@ -38,7 +38,7 @@ radios, or gives an AI unrestricted control of a mesh.
 - Terminal-style quick start:
 
 ```text
-meshctl-mcp --url http://127.0.0.1:7434
+mesh-agent-mcp --url http://127.0.0.1:7434
 ```
 
 ### 2. What it does
@@ -56,7 +56,7 @@ Show a simple diagram:
 ```text
 AI client / TUI / automation
               |
-        meshctl-mcp
+        mesh-agent-mcp
               |
           meshctld API
               |
@@ -99,7 +99,7 @@ Mark optional writes with a visible “disabled by default” label.
 Show platform-neutral installation first:
 
 ```text
-cargo install --git https://github.com/MunhozThiago/meshctl-mcp
+cargo install --git https://github.com/MunhozThiago/mesh-agent-mcp
 ```
 
 Then show the MCP client configuration and environment variables:

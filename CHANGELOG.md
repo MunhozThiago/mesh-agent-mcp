@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Rename the project to `mesh-agent-mcp` as the generic multi-provider agent
+  toolset.
+- Keep the `meshctl-mcp` binary as a compatibility alias.
+- Update release artifacts, documentation, and the project website.
+
 ## 0.2.1
 
 - Avoid including write arguments or message content in Meshtastic audit logs.

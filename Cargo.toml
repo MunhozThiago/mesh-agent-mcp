@@ -1,13 +1,17 @@
 [package]
-name = "meshctl-mcp"
+name = "mesh-agent-mcp"
 description = "Safe MCP toolset for meshctl and explicitly configured Meshtastic devices"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 authors = ["Meshctl MCP contributors"]
-repository = "https://github.com/MunhozThiago/meshctl-mcp"
+repository = "https://github.com/MunhozThiago/mesh-agent-mcp"
 keywords = ["meshtastic", "meshcore", "mcp", "model-context-protocol"]
 categories = ["command-line-utilities", "web-programming"]
+
+[[bin]]
+name = "mesh-agent-mcp"
+path = "src/main.rs"
 
 [[bin]]
 name = "meshctl-mcp"

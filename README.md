@@ -1,6 +1,6 @@
-# meshctl-mcp
+# mesh-agent-mcp
 
-`meshctl-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/)
+`mesh-agent-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/)
 bridge for a running `meshctld`. It connects to meshctl's versioned HTTP API and
 exposes observation tools over MCP stdio. Write tools are default-deny and
 explicitly allowlisted; it never opens a radio connection itself.
@@ -10,7 +10,7 @@ explicitly allowlisted; it never opens a radio connection itself.
 Start `meshctld`, then register this command with an MCP client:
 
 ```text
-meshctl-mcp --url http://127.0.0.1:7434
+mesh-agent-mcp --url http://127.0.0.1:7434
 ```
 
 Example local MCP configuration:
@@ -19,7 +19,7 @@ Example local MCP configuration:
 {
   "mcpServers": {
     "meshctl": {
-      "command": "meshctl-mcp",
+      "command": "mesh-agent-mcp",
       "env": { "MESHCTL_URL": "http://127.0.0.1:7434" }
     }
   }
@@ -31,7 +31,7 @@ putting it in a client configuration file:
 
 ```powershell
 $env:MESHCTL_TOKEN = "..."
-meshctl-mcp --url http://127.0.0.1:7434
+mesh-agent-mcp --url http://127.0.0.1:7434
 ```
 
 The URL and token can also be set with `MESHCTL_URL` and `MESHCTL_TOKEN`.
@@ -44,7 +44,7 @@ explicitly configured. Use it only for a device that is not already owned by
 
 ```powershell
 $env:MESHTASTIC_HOST = "192.168.1.162"
-meshctl-mcp --url http://127.0.0.1:7434
+mesh-agent-mcp --url http://127.0.0.1:7434
 ```
 
 This adds bounded `meshtastic_info`, `meshtastic_nodes`, and
@@ -56,14 +56,15 @@ accepts arbitrary shell commands.
 ## Distribution and companion clients
 
 The public landing page is hosted at
-<https://munhozthiago.github.io/meshctl-mcp/>. Treat this repository as the
-default companion client for meshctl: install `meshctl`/`meshctld` first, then
-register `meshctl-mcp` in an MCP-capable client using the configuration above.
+<https://munhozthiago.github.io/mesh-agent-mcp/>. Treat this repository as the
+default companion toolset for meshctl: install `meshctl`/`meshctld` first, then
+register `mesh-agent-mcp` in an MCP-capable client using the configuration above.
+The legacy `meshctl-mcp` binary remains available as a compatibility alias.
 The repository page, README, releases, and the site should all point to the
 same tested release rather than a separate unofficial distribution channel.
 
-For `v0.2.0` and later, use the platform binary from
-<https://github.com/MunhozThiago/meshctl-mcp/releases> and verify it with the
+For `v0.3.0` and later, use the platform binary from
+<https://github.com/MunhozThiago/mesh-agent-mcp/releases> and verify it with the
 published `SHA256SUMS` file. The tagged release workflow runs the test suite
 before building Linux, macOS, and Windows artifacts.
 
@@ -123,8 +124,8 @@ administration, reboot, factory reset, and firmware operations are not exposed.
 
 ```text
 cargo fmt --all -- --check
-cargo test -p meshctl-mcp
-cargo clippy -p meshctl-mcp --all-targets -- -D warnings
+cargo test -p mesh-agent-mcp
+cargo clippy -p mesh-agent-mcp --all-targets -- -D warnings
 ```
 
 The adapter targets meshctl API v1 and is tested against the current API
@@ -137,7 +138,7 @@ listener, then point the built bridge at it:
 
 ```text
 meshctld --data ./data --listen 127.0.0.1:7434
-meshctl-mcp --url http://127.0.0.1:7434
+mesh-agent-mcp --url http://127.0.0.1:7434
 ```
 
 From an MCP client, call `check_compatibility`, `list_radios`, and

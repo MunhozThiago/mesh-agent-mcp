@@ -26,7 +26,7 @@ window.MESHCTL_MCP_GA4_ID = '';
     if (href.startsWith('https://github.com/')) {
       window.gtag('event', 'github_click', { link_url: href, link_text: link.textContent.trim() });
     }
-    if (href.includes('meshctl-mcp')) {
+    if (href.includes('mesh-agent-mcp')) {
       window.gtag('event', 'install_or_docs_click', { link_url: href, link_text: link.textContent.trim() });
     }
   });

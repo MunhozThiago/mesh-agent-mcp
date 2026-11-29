@@ -3,33 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A safe client bridge for meshctl: observe radios, nodes, packets, routes, and live events through MCP.">
-  <link rel="canonical" href="https://munhozthiago.github.io/meshctl-mcp/">
+  <meta name="description" content="Mesh Agent MCP: a safe multi-provider toolset for meshctl, Meshtastic, agents, and automation.">
+  <link rel="canonical" href="https://munhozthiago.github.io/mesh-agent-mcp/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="meshctl-mcp — A safe client bridge for meshctl">
-  <meta property="og:description" content="Connect MCP-capable agents to meshctl without creating a second radio connection.">
-  <meta property="og:url" content="https://munhozthiago.github.io/meshctl-mcp/">
-  <meta property="og:site_name" content="meshctl-mcp">
+  <meta property="og:title" content="Mesh Agent MCP — A safe toolset for connected meshes">
+  <meta property="og:description" content="Connect MCP-capable agents to meshctl and explicitly configured Meshtastic devices with clear provider ownership.">
+  <meta property="og:url" content="https://munhozthiago.github.io/mesh-agent-mcp/">
+  <meta property="og:site_name" content="Mesh Agent MCP">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="meshctl-mcp — A safe client bridge for meshctl">
-  <meta name="twitter:description" content="Observe Meshtastic radios, nodes, packets, routes, and events through MCP.">
+  <meta name="twitter:title" content="Mesh Agent MCP — A safe toolset for connected meshes">
+  <meta name="twitter:description" content="Observe and operate meshctl and Meshtastic providers through MCP.">
   <meta name="theme-color" content="#0c1110">
-  <title>meshctl-mcp — A safe client bridge for meshctl</title>
+  <title>Mesh Agent MCP — A safe toolset for connected meshes</title>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"meshctl-mcp","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"A safe MCP client bridge for meshctl and Meshtastic networks.","codeRepository":"https://github.com/MunhozThiago/meshctl-mcp","url":"https://munhozthiago.github.io/meshctl-mcp/","license":"https://www.gnu.org/licenses/gpl-3.0.html"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mesh Agent MCP","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"A safe multi-provider MCP toolset for meshctl and Meshtastic networks.","codeRepository":"https://github.com/MunhozThiago/mesh-agent-mcp","url":"https://munhozthiago.github.io/mesh-agent-mcp/","license":"https://www.gnu.org/licenses/gpl-3.0.html"}
   </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="extra.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="meshctl-mcp home"><span class="brand-mark">↗</span> meshctl-mcp</a>
+    <a class="brand" href="#top" aria-label="Mesh Agent MCP home"><span class="brand-mark">↗</span> mesh-agent-mcp</a>
     <nav aria-label="Main navigation">
       <a href="guide.html">Why MCP</a>
       <a href="#tools">Tools</a>
       <a href="#safety">Safety</a>
       <a href="#install">Install</a>
-      <a class="nav-button" href="https://github.com/MunhozThiago/meshctl-mcp">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-button" href="https://github.com/MunhozThiago/mesh-agent-mcp">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -41,13 +41,13 @@
         <p class="lede">Observe radios, nodes, packets, routes, and live events through the Model Context Protocol. Optional write actions are explicit, allowlisted, and disabled by default.</p>
         <div class="hero-actions">
           <a class="button primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
-          <a class="button secondary" href="https://github.com/MunhozThiago/meshctl-mcp">View source <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="https://github.com/MunhozThiago/mesh-agent-mcp">View source <span aria-hidden="true">↗</span></a>
         </div>
         <p class="trust-line"><span class="check">✓</span> Read-only by default <span class="dot">·</span> Providers are explicit <span class="dot">·</span> No arbitrary shell</p>
       </div>
       <div class="terminal hero-terminal" aria-label="Quick start command">
         <div class="terminal-bar"><span></span><span></span><span></span><b>quick start</b></div>
-        <div class="terminal-body"><span class="prompt">$</span> meshctl-mcp --url<br><span class="indent">http://127.0.0.1:7434</span><span class="cursor"></span></div>
+        <div class="terminal-body"><span class="prompt">$</span> mesh-agent-mcp --url<br><span class="indent">http://127.0.0.1:7434</span><span class="cursor"></span></div>
         <div class="terminal-foot"><span class="status-dot"></span> connected to meshctld API</div>
       </div>
     </section>
@@ -63,11 +63,11 @@
 
     <section class="section architecture-section">
       <div class="shell architecture">
-        <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One agent surface. Clear ownership.</h2><p>meshctl-mcp can use meshctld's control plane or an explicitly configured Meshtastic CLI provider. It never silently opens a second connection to a radio already owned by meshctld.</p></div>
+        <div class="section-heading"><p class="eyebrow">How it fits</p><h2>One agent surface. Clear ownership.</h2><p>mesh-agent-mcp can use meshctld's control plane or an explicitly configured Meshtastic CLI provider. It never silently opens a second connection to a radio already owned by meshctld.</p></div>
         <div class="flow architecture-flow" aria-label="Agent to LoRa radio architecture diagram">
           <div class="flow-node client-node"><span class="flow-icon">✦</span><strong>Agent</strong><small>AI · TUI · automation</small></div>
           <div class="flow-line"><span>MCP / stdio</span></div>
-          <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>meshctl-mcp</strong><small>tools · policy · audit</small></div>
+          <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>mesh-agent-mcp</strong><small>providers · policy · audit</small></div>
           <div class="flow-line"><span>HTTP / WebSocket</span></div>
           <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>meshctld</strong><small>control plane</small></div>
           <div class="flow-line"><span>TCP / serial</span></div>
@@ -106,19 +106,19 @@
 
     <section class="section install-section" id="install">
       <div class="shell install-grid">
-        <div class="section-heading"><p class="eyebrow">Get started</p><h2>Running in a minute.</h2><p>Start meshctld, install the bridge, and point your client at the local API.</p><a class="text-link" href="https://github.com/MunhozThiago/meshctl-mcp#readme">Read the full README <span>↗</span></a></div>
+        <div class="section-heading"><p class="eyebrow">Get started</p><h2>Running in a minute.</h2><p>Start meshctld, install the toolset, and point your client at the local API.</p><a class="text-link" href="https://github.com/MunhozThiago/mesh-agent-mcp#readme">Read the full README <span>↗</span></a></div>
         <div class="install-steps">
-          <div class="install-step"><b>01</b><div><h3>Install</h3><div class="code-block"><span class="code-prompt">$</span> cargo install --git<br><span class="code-indent">https://github.com/MunhozThiago/meshctl-mcp</span><button class="copy-button" data-copy="cargo install --git https://github.com/MunhozThiago/meshctl-mcp" aria-label="Copy install command">copy</button></div></div></div>
-          <div class="install-step"><b>02</b><div><h3>Connect</h3><div class="code-block"><span class="code-prompt">$</span> meshctl-mcp --url<br><span class="code-indent">http://127.0.0.1:7434</span></div></div></div>
-          <div class="install-step"><b>03</b><div><h3>Configure writes only when ready</h3><div class="code-block muted"><span class="code-prompt">$</span> MESHCTL_MCP_ALLOW_WRITE=true<br><span class="code-indent">meshctl-mcp --allow-write</span></div></div></div>
+          <div class="install-step"><b>01</b><div><h3>Install</h3><div class="code-block"><span class="code-prompt">$</span> cargo install --git<br><span class="code-indent">https://github.com/MunhozThiago/mesh-agent-mcp</span><button class="copy-button" data-copy="cargo install --git https://github.com/MunhozThiago/mesh-agent-mcp" aria-label="Copy install command">copy</button></div></div></div>
+          <div class="install-step"><b>02</b><div><h3>Connect</h3><div class="code-block"><span class="code-prompt">$</span> mesh-agent-mcp --url<br><span class="code-indent">http://127.0.0.1:7434</span></div></div></div>
+          <div class="install-step"><b>03</b><div><h3>Configure writes only when ready</h3><div class="code-block muted"><span class="code-prompt">$</span> MESHCTL_MCP_ALLOW_WRITE=true<br><span class="code-indent">mesh-agent-mcp --allow-write</span></div></div></div>
         </div>
       </div>
     </section>
 
-    <section class="closing shell"><p class="eyebrow">Built to be understood</p><h2>Keep the mesh close.<br><em>Keep automation accountable.</em></h2><div class="hero-actions"><a class="button primary" href="https://github.com/MunhozThiago/meshctl-mcp">View on GitHub <span>↗</span></a><a class="button secondary" href="https://github.com/ogarcia/meshctl">Learn about meshctl <span>↗</span></a></div></section>
+    <section class="closing shell"><p class="eyebrow">Built to be understood</p><h2>Give agents one safe surface.<br><em>Keep every provider accountable.</em></h2><div class="hero-actions"><a class="button primary" href="https://github.com/MunhozThiago/mesh-agent-mcp">View on GitHub <span>↗</span></a><a class="button secondary" href="https://github.com/ogarcia/meshctl">Learn about meshctl <span>↗</span></a></div></section>
   </main>
 
-  <footer class="footer shell"><span>meshctl-mcp · GPL-3.0-or-later</span><span><a href="https://github.com/MunhozThiago/meshctl-mcp/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp/releases">Releases</a> · <a href="https://github.com/MunhozThiago/meshctl-mcp">Source</a></span></footer>
+  <footer class="footer shell"><span>mesh-agent-mcp · GPL-3.0-or-later</span><span><a href="https://github.com/MunhozThiago/mesh-agent-mcp/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/MunhozThiago/mesh-agent-mcp/releases">Releases</a> · <a href="https://github.com/MunhozThiago/mesh-agent-mcp">Source</a></span></footer>
   <script src="script.js"></script>
   <script src="analytics.js"></script>
 </body>

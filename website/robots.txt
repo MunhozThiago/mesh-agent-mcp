@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://munhozthiago.github.io/meshctl-mcp/sitemap.xml
+Sitemap: https://munhozthiago.github.io/mesh-agent-mcp/sitemap.xml

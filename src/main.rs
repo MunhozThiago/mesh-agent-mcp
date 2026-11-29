@@ -18,7 +18,7 @@ use tokio::time::{Duration, timeout};
 use tokio_tungstenite::{connect_async, tungstenite::Message};
 
 const PROTOCOL_VERSION: &str = "2025-06-18";
-const SERVER_NAME: &str = "meshctl-mcp";
+const SERVER_NAME: &str = "mesh-agent-mcp";
 const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Debug, Parser)]
@@ -95,7 +95,7 @@ impl MeshtasticClient {
                 }
             }
             *last = Some(Instant::now());
-            eprintln!("meshctl-mcp audit: provider=meshtastic operation=write");
+            eprintln!("mesh-agent-mcp audit: provider=meshtastic operation=write");
         }
 
         let mut command = Command::new(&self.command);
@@ -201,7 +201,7 @@ impl ApiClient {
             }
             *last = Some(Instant::now());
         }
-        eprintln!("meshctl-mcp audit: write operation={path}");
+        eprintln!("mesh-agent-mcp audit: write operation={path}");
         let url = format!("{}/api/v1/{path}", self.base_url);
         let mut request = self.client.post(url).json(&body);
         if let Some(token) = &self.token {

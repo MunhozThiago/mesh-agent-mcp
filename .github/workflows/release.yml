@@ -14,13 +14,16 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            artifact: meshctl-mcp-linux-x86_64
+            artifact: mesh-agent-mcp-linux-x86_64
+            legacy_artifact: meshctl-mcp-linux-x86_64
           - os: macos-latest
             target: aarch64-apple-darwin
-            artifact: meshctl-mcp-macos-aarch64
+            artifact: mesh-agent-mcp-macos-aarch64
+            legacy_artifact: meshctl-mcp-macos-aarch64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: meshctl-mcp-windows-x86_64.exe
+            artifact: mesh-agent-mcp-windows-x86_64.exe
+            legacy_artifact: meshctl-mcp-windows-x86_64.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -36,8 +39,10 @@ jobs:
           mkdir dist
           if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
             cp target/${{ matrix.target }}/release/meshctl-mcp.exe dist/${{ matrix.artifact }}
+            cp target/${{ matrix.target }}/release/meshctl-mcp.exe dist/${{ matrix.legacy_artifact }}
           else
             cp target/${{ matrix.target }}/release/meshctl-mcp dist/${{ matrix.artifact }}
+            cp target/${{ matrix.target }}/release/meshctl-mcp dist/${{ matrix.legacy_artifact }}
           fi
       - uses: actions/upload-artifact@v4
         with:
