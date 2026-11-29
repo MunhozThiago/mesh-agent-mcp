@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Avoid including write arguments or message content in Meshtastic audit logs.
+- Clarify direct-provider radio ownership and security boundaries.
+
 ## Unreleased
 
 - Added read-only radio, node, packet, route, compatibility, and live-event

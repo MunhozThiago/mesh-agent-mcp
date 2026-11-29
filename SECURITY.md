@@ -1,9 +1,15 @@
 # Security policy
 
-`meshctl-mcp` is intentionally read-only. It can read mesh topology, packet
-metadata, retained routes, and live events from a `meshctld` instance. It does
-not send messages, change configuration, administer nodes, or connect to a
-radio directly.
+`meshctl-mcp` is read-only by default. It can read mesh topology, packet
+metadata, retained routes, and live events from a `meshctld` instance. Optional
+write tools require explicit `--allow-write` enablement, input validation, and
+rate limiting.
+
+The direct Meshtastic provider is disabled unless `MESHTASTIC_HOST` or
+`MESHTASTIC_PORT` is configured. It invokes only bounded, built-in operations
+of the official CLI; it does not execute arbitrary shell input. Never point it
+at a radio already owned by `meshctld`, because this project does not arbitrate
+multiple clients for one radio.
 
 Keep `MESHCTL_TOKEN` out of source files, shell history, shared MCP
 configuration, and logs. Run the bridge locally or behind a trusted network

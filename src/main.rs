@@ -95,10 +95,7 @@ impl MeshtasticClient {
                 }
             }
             *last = Some(Instant::now());
-            eprintln!(
-                "meshctl-mcp audit: Meshtastic write operation={:?}",
-                arguments
-            );
+            eprintln!("meshctl-mcp audit: provider=meshtastic operation=write");
         }
 
         let mut command = Command::new(&self.command);
