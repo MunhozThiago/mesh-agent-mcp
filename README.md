@@ -1,13 +1,15 @@
 # mesh-agent-mcp
 
 `mesh-agent-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/)
-bridge for a running `meshctld`. It connects to meshctl's versioned HTTP API and
-exposes observation tools over MCP stdio. Write tools are default-deny and
-explicitly allowlisted; it never opens a radio connection itself.
+toolset for agents working with connected mesh systems. It exposes explicit
+providers for meshctl's HTTP API and, when configured separately, the official
+Meshtastic CLI. Writes are default-deny and explicitly allowlisted; providers
+never accept arbitrary shell commands.
 
 ## Run
 
-Start `meshctld`, then register this command with an MCP client:
+Start the provider you want to use, then register this command with an MCP
+client. For a meshctl provider:
 
 ```text
 mesh-agent-mcp --url http://127.0.0.1:7434
@@ -61,7 +63,9 @@ default companion toolset for meshctl: install `meshctl`/`meshctld` first, then
 register `mesh-agent-mcp` in an MCP-capable client using the configuration above.
 The legacy `meshctl-mcp` binary remains available as a compatibility alias.
 The repository page, README, releases, and the site should all point to the
-same tested release rather than a separate unofficial distribution channel.
+same tested release and describe the project as a provider-neutral agent
+toolset. meshctl and Meshtastic are supported providers, not the product's
+identity.
 
 For `v0.3.0` and later, use the platform binary from
 <https://github.com/MunhozThiago/mesh-agent-mcp/releases> and verify it with the
@@ -96,8 +100,8 @@ The bridge returns the daemon's JSON as both MCP structured content and a
 human-readable text content block. HTTP errors are returned as tool errors and
 include the daemon's status and error body.
 
-`check_compatibility` validates the required paths in meshctl's published
-`/api/openapi.json`. `watch_events` authenticates to `/api/v1/events`, collects
+`check_compatibility` validates the required paths in the meshctl provider's
+published `/api/openapi.json`. `watch_events` authenticates to `/api/v1/events`, collects
 events for a bounded interval, and returns them; it never sends a radio or
 administration request.
 

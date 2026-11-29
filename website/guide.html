@@ -53,7 +53,7 @@
         <div class="agent-flow">
           <div class="agent-step"><span>01</span><strong>User asks</strong><p>“Show me the radios and their connection health.”</p></div><div class="agent-arrow">→</div>
           <div class="agent-step"><span>02</span><strong>Agent selects tools</strong><p><code>list_radios</code><br><code>get_radio_status</code></p></div><div class="agent-arrow">→</div>
-          <div class="agent-step"><span>03</span><strong>Bridge calls meshctl</strong><p>HTTP request to the configured meshctld endpoint.</p></div><div class="agent-arrow">→</div>
+          <div class="agent-step"><span>03</span><strong>Provider executes</strong><p>Uses the selected provider boundary: meshctl API or explicit Meshtastic CLI.</p></div><div class="agent-arrow">→</div>
           <div class="agent-step result-step"><span>04</span><strong>Agent explains result</strong><p>“Radio A is connected; Radio B needs attention.”</p></div>
         </div>
       </div>

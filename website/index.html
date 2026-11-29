@@ -36,9 +36,9 @@
   <main id="top">
     <section class="hero shell">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse"></span> companion project for meshctl</p>
-        <h1>A safe client bridge for <em>meshctl.</em></h1>
-        <p class="lede">Observe radios, nodes, packets, routes, and live events through the Model Context Protocol. Optional write actions are explicit, allowlisted, and disabled by default.</p>
+        <p class="eyebrow"><span class="pulse"></span> multi-provider toolset for mesh agents</p>
+        <h1>One safe surface for connected <em>meshes.</em></h1>
+        <p class="lede">Give agents a governed toolkit for meshctl and explicitly configured Meshtastic devices. Providers stay distinct, writes stay explicit, and arbitrary shell access never enters the design.</p>
         <div class="hero-actions">
           <a class="button primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
           <a class="button secondary" href="https://github.com/MunhozThiago/mesh-agent-mcp">View source <span aria-hidden="true">↗</span></a>
@@ -53,10 +53,10 @@
     </section>
 
     <section class="section shell" id="tools">
-      <div class="section-heading"><p class="eyebrow">What it does</p><h2>Useful context, carefully bounded.</h2><p>One small bridge between a client and the API meshctl already provides.</p></div>
+      <div class="section-heading"><p class="eyebrow">What it does</p><h2>Useful context, carefully bounded.</h2><p>One agent surface across multiple mesh providers, with clear ownership and a shared safety model.</p></div>
       <div class="feature-grid">
         <article class="feature-card"><span class="feature-number">01</span><div class="icon">◌</div><h3>Observe</h3><p>Inspect configured radios, node state, packets, retained routes, and connection health without touching the radio directly.</p><span class="tag">read tools</span></article>
-        <article class="feature-card"><span class="feature-number">02</span><div class="icon">⌁</div><h3>Follow</h3><p>Watch meshctl's authenticated event stream for link changes, node updates, packets, messages, and requests.</p><span class="tag">live events</span></article>
+        <article class="feature-card"><span class="feature-number">02</span><div class="icon">⌁</div><h3>Follow</h3><p>Watch provider events for link changes, node updates, packets, messages, and requests without mixing ownership boundaries.</p><span class="tag">live events</span></article>
         <article class="feature-card feature-card-accent"><span class="feature-number">03</span><div class="icon">⌁</div><h3>Operate carefully</h3><p>When explicitly enabled, send text or request node data through validated, rate-limited operations.</p><span class="tag warning">disabled by default</span></article>
       </div>
     </section>
@@ -69,7 +69,7 @@
           <div class="flow-line"><span>MCP / stdio</span></div>
           <div class="flow-node bridge-node"><span class="flow-icon">↗</span><strong>mesh-agent-mcp</strong><small>providers · policy · audit</small></div>
           <div class="flow-line"><span>HTTP / WebSocket</span></div>
-          <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>meshctld</strong><small>control plane</small></div>
+          <div class="flow-node daemon-node"><span class="flow-icon">▣</span><strong>Providers</strong><small>meshctl · Meshtastic</small></div>
           <div class="flow-line"><span>TCP / serial</span></div>
           <div class="flow-node radio-node"><span class="flow-icon">⌁</span><strong>Meshtastic radio</strong><small>firmware + channels</small></div>
           <div class="flow-line"><span>LoRa / RF</span></div>

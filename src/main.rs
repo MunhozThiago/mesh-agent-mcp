@@ -1,8 +1,8 @@
-//! A read-only Model Context Protocol bridge for a running `meshctld`.
+//! A guarded, multi-provider Model Context Protocol toolset for mesh systems.
 //!
-//! The bridge deliberately talks to meshctl's versioned HTTP API instead of
-//! reaching into the daemon's radio state. This keeps the MCP surface useful
-//! for external clients and makes the read-only boundary easy to audit.
+//! Each provider has an explicit boundary. The meshctl provider talks to its
+//! versioned HTTP API; the optional Meshtastic provider invokes bounded official
+//! CLI operations. No provider accepts arbitrary shell commands.
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
@@ -22,7 +22,7 @@ const SERVER_NAME: &str = "mesh-agent-mcp";
 const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Debug, Parser)]
-#[command(about = "Read-only MCP bridge for meshctld")]
+#[command(about = "Guarded multi-provider MCP toolset for mesh systems")]
 struct Args {
     /// Base URL of meshctld.
     #[arg(long, env = "MESHCTL_URL", default_value = "http://127.0.0.1:7434")]

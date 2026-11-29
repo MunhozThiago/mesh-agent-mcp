@@ -3,8 +3,8 @@
 ## Goal
 
 Create a small, trustworthy landing page with the same calm, practical tone as
-the meshctl site, but focused on the external client bridge rather than the
-radio control panel.
+the meshctl site, but focused on a provider-neutral agent toolset rather than a
+single radio control panel.
 
 The page should answer three questions quickly:
 
@@ -16,7 +16,7 @@ The page should answer three questions quickly:
 
 Suggested headline:
 
-> A safe client bridge for meshctl
+> One safe surface for connected meshes
 
 Suggested subtitle:
 
@@ -153,7 +153,8 @@ Reuse the meshctl site's restrained technical style:
 - Accent colors for safe/read-only versus write-enabled states
 
 Do not copy meshctl branding so closely that the project appears to be an
-official bundled component. Present it as an independent companion project.
+official bundled component. Present it as an independent, provider-neutral
+agent toolset that can integrate with meshctl and Meshtastic.
 
 ## Implementation options
 
