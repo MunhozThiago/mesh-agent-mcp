@@ -75,7 +75,7 @@ This should be a prominent section, not a footnote:
 - Writes are rate-limited
 - Write operations produce audit records on stderr
 - meshctl authentication still applies
-- `meshctld --read-only` can provide a server-side boundary
+- meshctld's token authentication and endpoint validation remain the server-side boundary
 
 Include a short warning that an MCP server should only be connected to a
 meshctl instance the operator trusts.

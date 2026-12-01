@@ -92,7 +92,7 @@
           <div class="safety-item"><span>01</span><div><strong>Read tools are the default</strong><p>Observation works immediately after connecting to meshctld.</p></div></div>
           <div class="safety-item"><span>02</span><div><strong>Writes are opt-in</strong><p>Write tools stay hidden until <code>--allow-write</code> is explicitly supplied.</p></div></div>
           <div class="safety-item"><span>03</span><div><strong>Every write is bounded</strong><p>Inputs are validated, operations are allowlisted, and writes are rate-limited and audited.</p></div></div>
-          <div class="safety-item"><span>04</span><div><strong>meshctld remains the boundary</strong><p>Authentication, radio ownership, and optional <code>--read-only</code> enforcement stay in meshctl.</p></div></div>
+          <div class="safety-item"><span>04</span><div><strong>meshctld remains the radio boundary</strong><p>meshctld owns the radio and serves the API. Its token authentication and endpoint validation still apply; this MCP adds a separate default-deny policy for agent writes.</p></div></div>
         </div>
       </div>
     </section>
