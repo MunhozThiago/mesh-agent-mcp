@@ -1,0 +1,13 @@
+{
+  "info": { "version": "0.7.0" },
+  "paths": {
+    "/api/v1/radios": {},
+    "/api/v1/radios/{radio}": {},
+    "/api/v1/radios/{radio}/status": {},
+    "/api/v1/radios/{radio}/channels": {},
+    "/api/v1/radios/{radio}/nodes": {},
+    "/api/v1/radios/{radio}/packets": {},
+    "/api/v1/radios/{radio}/packets/{id}/routes": {},
+    "/api/v1/events": {}
+  }
+}

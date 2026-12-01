@@ -965,19 +965,14 @@ mod tests {
         let server = MockServer::start().await;
         Mock::given(method("GET"))
             .and(path("/api/openapi.json"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-                "info": {"version": "0.7.0"},
-                "paths": {
-                    "/api/v1/radios": {},
-                    "/api/v1/radios/{radio}": {},
-                    "/api/v1/radios/{radio}/status": {},
-                    "/api/v1/radios/{radio}/channels": {},
-                    "/api/v1/radios/{radio}/nodes": {},
-                    "/api/v1/radios/{radio}/packets": {},
-                    "/api/v1/radios/{radio}/packets/{id}/routes": {},
-                    "/api/v1/events": {}
-                }
-            })))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(
+                    serde_json::from_str::<Value>(include_str!(
+                        "../tests/fixtures/meshctl-openapi-0.7.json"
+                    ))
+                    .unwrap(),
+                ),
+            )
             .mount(&server)
             .await;
         let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000, None).unwrap();
