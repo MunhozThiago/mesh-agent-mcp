@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">meshctl-tui request error view</title>
+  <desc id="desc">A dark terminal window showing the Mesh Agent TUI error footer after meshctld cannot be reached.</desc>
+  <rect width="1200" height="650" rx="18" fill="#101817"/>
+  <rect x="28" y="28" width="1144" height="594" rx="12" fill="#0b1110" stroke="#2c413d" stroke-width="2"/>
+  <circle cx="58" cy="57" r="7" fill="#ee6a5f"/><circle cx="82" cy="57" r="7" fill="#f5bd4f"/><circle cx="106" cy="57" r="7" fill="#61c454"/>
+  <text x="600" y="63" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16" text-anchor="middle">meshctl-tui</text>
+  <rect x="58" y="92" width="1084" height="64" rx="7" fill="#12211d" stroke="#2a4d42"/>
+  <text x="82" y="119" fill="#65d59c" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700">mesh-agent-mcp</text>
+  <text x="305" y="119" fill="#b9cbc5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22">provider monitor</text>
+  <text x="82" y="143" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14">waiting for meshctld at http://127.0.0.1:7434</text>
+  <rect x="58" y="180" width="1084" height="328" rx="7" fill="#0d1513" stroke="#2c413d"/>
+  <text x="82" y="252" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="18">Configured radios</text>
+  <text x="82" y="304" fill="#526b64" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16">No radio data available.</text>
+  <text x="82" y="414" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14">Press r to retry after checking the URL, token, and meshctld status.</text>
+  <rect x="58" y="532" width="1084" height="76" rx="7" fill="#351d1b" stroke="#7f3b35"/>
+  <text x="82" y="562" fill="#ff9b8e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15">ERROR: requesting meshctl radios: connection refused</text>
+  <text x="82" y="588" fill="#e6b2a9" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15">q quit   r retry</text>
+</svg>

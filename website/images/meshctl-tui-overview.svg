@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">meshctl-tui configured radios view</title>
+  <desc id="desc">A dark terminal window showing the Mesh Agent TUI with two connected radios and keyboard controls.</desc>
+  <rect width="1200" height="650" rx="18" fill="#101817"/>
+  <rect x="28" y="28" width="1144" height="594" rx="12" fill="#0b1110" stroke="#2c413d" stroke-width="2"/>
+  <circle cx="58" cy="57" r="7" fill="#ee6a5f"/><circle cx="82" cy="57" r="7" fill="#f5bd4f"/><circle cx="106" cy="57" r="7" fill="#61c454"/>
+  <text x="600" y="63" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16" text-anchor="middle">meshctl-tui</text>
+  <rect x="58" y="92" width="1084" height="64" rx="7" fill="#12211d" stroke="#2a4d42"/>
+  <text x="82" y="119" fill="#65d59c" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700">mesh-agent-mcp</text>
+  <text x="305" y="119" fill="#b9cbc5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22">provider monitor</text>
+  <text x="82" y="143" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14">read-only view · authenticated meshctld API</text>
+  <rect x="58" y="180" width="1084" height="328" rx="7" fill="#0d1513" stroke="#2c413d"/>
+  <text x="82" y="211" fill="#d5e4de" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16" font-weight="700">Configured radios</text>
+  <text x="82" y="248" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15">ID      Name                 Provider        Address                         Link</text>
+  <line x1="82" y1="264" x2="1118" y2="264" stroke="#263b36"/>
+  <rect x="70" y="280" width="1060" height="48" rx="5" fill="#1a302a"/>
+  <text x="82" y="311" fill="#65d59c" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16">1       roof-gateway        meshtastic      192.168.1.162                  connected</text>
+  <text x="82" y="365" fill="#d5e4de" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16">2       field-node          meshtastic      /dev/ttyUSB0                   connected</text>
+  <text x="82" y="414" fill="#78908a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14">Use ↑/↓ to select a radio. Selection does not execute a provider command.</text>
+  <rect x="58" y="532" width="1084" height="76" rx="7" fill="#12211d"/>
+  <text x="82" y="577" fill="#b9cbc5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17">q quit   r refresh   ↑/↓ select</text>
+</svg>

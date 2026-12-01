@@ -97,6 +97,9 @@ a radio connection or expose mutation controls. The MCP initialization response
 also reports provider capabilities so clients can distinguish the meshctl
 control plane from the optional direct Meshtastic provider.
 
+See the [TUI guide](docs/tui.md) for screenshots, controls, troubleshooting,
+and the distinction between the human monitor and the agent-facing MCP tools.
+
 ## Tools
 
 The initial surface is intentionally read-only:
