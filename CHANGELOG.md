@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Share the tested meshctl HTTP client and radio model with the TUI.
+- Add provider capability metadata to MCP initialization.
+- Restore terminal state reliably when the TUI exits unexpectedly.
+- Hide token options from help output while retaining environment support.
+- Add dependency auditing, Dependabot, and release-binary smoke tests.
+
 ## 0.4.0
 
 - Add the read-only `meshctl-tui` terminal monitor for configured radios.

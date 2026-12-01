@@ -92,8 +92,10 @@ meshctl-tui --url http://127.0.0.1:7434
 ```
 
 Use `r` to refresh, the arrow keys to select a radio, and `q` or `Esc` to quit.
-The TUI uses the authenticated `/api/v1/radios` endpoint and does not open a
-radio connection or expose mutation controls.
+The TUI uses the shared authenticated `/api/v1/radios` client and does not open
+a radio connection or expose mutation controls. The MCP initialization response
+also reports provider capabilities so clients can distinguish the meshctl
+control plane from the optional direct Meshtastic provider.
 
 ## Tools
 

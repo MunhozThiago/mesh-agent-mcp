@@ -30,7 +30,7 @@ struct Args {
     #[arg(long, env = "MESHCTL_URL", default_value = "http://127.0.0.1:7434")]
     url: String,
     /// Optional meshctl access token.
-    #[arg(long, env = "MESHCTL_TOKEN", hide_env_values = true)]
+    #[arg(long, env = "MESHCTL_TOKEN", hide = true, hide_env_values = true)]
     token: Option<String>,
     /// HTTP/WebSocket request timeout in milliseconds.
     #[arg(long, env = "MESHCTL_TIMEOUT_MS", default_value_t = 15_000)]
@@ -739,6 +739,10 @@ async fn handle(api: &ApiClient, request: RpcRequest) -> Option<RpcResponse> {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": SERVER_NAME, "version": SERVER_VERSION },
+                "providerCapabilities": {
+                    "meshctl": ["radios", "status", "channels", "nodes", "packets", "routes", "events", "writes"],
+                    "meshtastic-cli": if api.meshtastic.is_some() { json!(["info", "nodes", "configuration", "writes"]) } else { json!([]) }
+                },
                 "instructions": "This server exposes meshctl tools and, when explicitly configured, bounded Meshtastic CLI tools. Direct Meshtastic access must not target a radio already owned by meshctld. Writes are disabled unless explicitly enabled."
             }),
         ),

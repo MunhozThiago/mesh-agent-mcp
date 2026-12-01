@@ -1,10 +1,11 @@
-use anyhow::{Context, Result, bail};
+use anyhow::Result;
 use clap::Parser;
 use crossterm::{
     event::{self, Event, KeyCode, KeyEventKind},
     execute,
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
+use mesh_agent_mcp::meshctl::{Client as MeshctlClient, Radio};
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
@@ -13,8 +14,6 @@ use ratatui::{
     text::{Line, Span},
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
 };
-use reqwest::Client;
-use serde::Deserialize;
 use std::{io, time::Duration};
 
 #[derive(Debug, Parser)]
@@ -22,56 +21,10 @@ use std::{io, time::Duration};
 struct Args {
     #[arg(long, env = "MESHCTL_URL", default_value = "http://127.0.0.1:7434")]
     url: String,
-    #[arg(long, env = "MESHCTL_TOKEN", hide_env_values = true)]
+    #[arg(long, env = "MESHCTL_TOKEN", hide = true, hide_env_values = true)]
     token: Option<String>,
     #[arg(long, default_value_t = 5)]
     refresh_seconds: u64,
-}
-
-#[derive(Debug, Deserialize, Clone)]
-struct Radio {
-    id: u64,
-    name: String,
-    address: String,
-    kind: String,
-    link: String,
-    enabled: bool,
-}
-
-#[derive(Clone)]
-struct MeshctlClient {
-    http: Client,
-    base: String,
-    token: Option<String>,
-}
-
-impl MeshctlClient {
-    fn new(args: &Args) -> Result<Self> {
-        let base = args.url.trim_end_matches('/').to_owned();
-        let parsed = reqwest::Url::parse(&base).context("invalid meshctl URL")?;
-        if !matches!(parsed.scheme(), "http" | "https") {
-            bail!("meshctl URL must use http or https")
-        }
-        Ok(Self {
-            http: Client::builder().timeout(Duration::from_secs(10)).build()?,
-            base,
-            token: args.token.clone(),
-        })
-    }
-
-    async fn radios(&self) -> Result<Vec<Radio>> {
-        let mut request = self.http.get(format!("{}/api/v1/radios", self.base));
-        if let Some(token) = &self.token {
-            request = request.header("x-meshctl-token", token);
-        }
-        let response = request.send().await.context("requesting radios")?;
-        let status = response.status();
-        let body = response.text().await.context("reading radios response")?;
-        if !status.is_success() {
-            bail!("meshctl returned {status}: {body}")
-        }
-        serde_json::from_str(&body).context("decoding radios response")
-    }
 }
 
 struct App {
@@ -83,9 +36,18 @@ struct App {
     refresh_every: Duration,
 }
 
+struct TerminalGuard;
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        let _ = disable_raw_mode();
+        let _ = execute!(io::stdout(), LeaveAlternateScreen);
+    }
+}
+
 impl App {
     async fn refresh(&mut self) {
-        match self.client.radios().await {
+        match self.client.list_radios().await {
             Ok(radios) => {
                 self.radios = radios;
                 self.error = None;
@@ -171,7 +133,7 @@ impl App {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
-    let client = MeshctlClient::new(&args)?;
+    let client = MeshctlClient::new(&args.url, args.token.clone(), Duration::from_secs(10))?;
     let mut app = App {
         client,
         radios: Vec::new(),
@@ -181,12 +143,9 @@ async fn main() -> Result<()> {
         refresh_every: Duration::from_secs(args.refresh_seconds.max(1)),
     };
     enable_raw_mode()?;
-    let mut stdout = io::stdout();
-    execute!(stdout, EnterAlternateScreen)?;
-    let result = run(&mut app).await;
-    disable_raw_mode()?;
-    execute!(stdout, LeaveAlternateScreen)?;
-    result
+    execute!(io::stdout(), EnterAlternateScreen)?;
+    let _terminal_guard = TerminalGuard;
+    run(&mut app).await
 }
 
 async fn run(app: &mut App) -> Result<()> {
