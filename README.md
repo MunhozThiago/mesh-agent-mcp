@@ -151,7 +151,9 @@ cargo clippy -p mesh-agent-mcp --all-targets -- -D warnings
 ```
 
 The adapter targets meshctl API v1 and is tested against the current API
-contract. It does not require a meshctl checkout or a direct radio connection.
+contract. It has been checked against meshctl `0.16.1`; request-kind aliases
+from older meshctl versions are translated to the current snake_case names.
+It does not require a meshctl checkout or a direct radio connection.
 
 ### Live meshctld smoke test
 

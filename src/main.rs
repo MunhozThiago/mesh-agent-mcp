@@ -457,7 +457,7 @@ fn tools(allow_write: bool, meshtastic: bool) -> Value {
             }), &["radio", "text"]),
             tool("request_node", "Ask a node for information through a selected meshctl radio.", json!({
                 "radio": { "type": "integer" }, "node": { "type": "integer", "minimum": 1 },
-                "kind": { "type": "string", "enum": ["nodeinfo", "position", "telemetry", "neighbors", "traceroute"] },
+                "kind": { "type": "string", "enum": ["node_info", "position", "device_telemetry", "environment_telemetry", "power_telemetry", "local_stats", "neighbors", "traceroute", "route", "nodeinfo", "telemetry"] },
                 "channel": { "type": "integer", "minimum": 0 }, "seconds": { "type": "integer", "minimum": 1 }
             }), &["radio", "node", "kind"])
         ]);
@@ -597,17 +597,31 @@ async fn call_tool(api: &ApiClient, name: &str, params: &Value) -> Result<Value>
                 .get("kind")
                 .and_then(Value::as_str)
                 .context("missing kind")?;
-            if ![
-                "nodeinfo",
-                "position",
-                "telemetry",
-                "neighbors",
-                "traceroute",
-            ]
-            .contains(&kind)
-            {
-                bail!("unsupported request kind")
-            }
+            let kind = match kind {
+                // Keep the pre-0.16 spellings as input aliases while sending
+                // the current meshctl API names on the wire.
+                "nodeinfo" => "node_info",
+                "telemetry" => "device_telemetry",
+                value
+                    if [
+                        "node_info",
+                        "position",
+                        "device_telemetry",
+                        "environment_telemetry",
+                        "power_telemetry",
+                        "local_stats",
+                        "neighbors",
+                        "traceroute",
+                        "route",
+                    ]
+                    .contains(&value) =>
+                {
+                    value
+                }
+                _ => {
+                    bail!("unsupported request kind")
+                }
+            };
             let mut body = json!({ "node": node, "kind": kind });
             for key in ["channel", "seconds"] {
                 if let Some(value) = params.get(key).and_then(Value::as_u64) {
@@ -847,7 +861,7 @@ mod tests {
     use serde_json::json;
     use wiremock::{
         Mock, MockServer, ResponseTemplate,
-        matchers::{header, method, path},
+        matchers::{body_json, header, method, path},
     };
 
     #[test]
@@ -968,7 +982,7 @@ mod tests {
             .respond_with(
                 ResponseTemplate::new(200).set_body_json(
                     serde_json::from_str::<Value>(include_str!(
-                        "../tests/fixtures/meshctl-openapi-0.7.json"
+                        "../tests/fixtures/meshctl-openapi-0.16.json"
                     ))
                     .unwrap(),
                 ),
@@ -978,7 +992,31 @@ mod tests {
         let api = ApiClient::new(server.uri(), None, 1_000, false, 1_000, None).unwrap();
         let result = api.compatibility().await.unwrap();
         assert_eq!(result["compatible"], true);
-        assert_eq!(result["meshctl_version"], "0.7.0");
+        assert_eq!(result["meshctl_version"], "0.16.1");
+    }
+
+    #[tokio::test]
+    async fn request_node_translates_legacy_kind_aliases_for_current_meshctl() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/api/v1/radios/7/requests"))
+            .and(body_json(json!({
+                "node": 123,
+                "kind": "device_telemetry",
+                "channel": 0
+            })))
+            .respond_with(ResponseTemplate::new(202).set_body_json(json!({"id": 1})))
+            .mount(&server)
+            .await;
+        let api = ApiClient::new(server.uri(), None, 1_000, true, 0, None).unwrap();
+        let result = call_tool(
+            &api,
+            "request_node",
+            &json!({"radio": 7, "node": 123, "kind": "telemetry", "channel": 0}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["id"], 1);
     }
 
     #[tokio::test]

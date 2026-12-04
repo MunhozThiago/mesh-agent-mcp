@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Align meshctl request kinds with the current `0.16.x` API names.
+- Preserve older `nodeinfo` and `telemetry` inputs as compatibility aliases.
+- Check the latest meshctl API contract fixture, including `/api/v1/version`.
+
 ## 0.5.0
 
 - Share the tested meshctl HTTP client and radio model with the TUI.

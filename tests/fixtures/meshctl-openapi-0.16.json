@@ -1,6 +1,7 @@
 {
-  "info": { "version": "0.7.0" },
+  "info": { "version": "0.16.1" },
   "paths": {
+    "/api/v1/version": {},
     "/api/v1/radios": {},
     "/api/v1/radios/{radio}": {},
     "/api/v1/radios/{radio}/status": {},
